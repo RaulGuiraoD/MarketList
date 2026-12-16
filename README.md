@@ -1,69 +1,75 @@
-# 🛒 MarketList - Tu Compra, Más Fácil que Nunca
+# MarketList
 
-**MarketList** es una aplicación web *mobile-first* diseñada para transformar la experiencia de ir al supermercado. A diferencia de las notas convencionales, MarketList aprende de tus hábitos, organiza tu ruta por el establecimiento y gestiona tus gastos de forma visual y orgánica.
+**La lista de la compra que se ordena como el supermercado.** App gratuita para Android e iPhone, sin registro y sin anuncios, que funciona aunque dentro del súper no haya cobertura.
 
-![Status](https://img.shields.io/badge/Status-Finalizado-success)
-![Python](https://img.shields.io/badge/Python-3.10+-2d5a27)
-![Django](https://img.shields.io/badge/Framework-Django%205.0-163114)
-![Design](https://img.shields.io/badge/Design-Mobile--First-fdfcf9)
+[![App móvil](https://github.com/RaulGuiraoD/MarketList/actions/workflows/movil.yml/badge.svg?branch=main)](https://github.com/RaulGuiraoD/MarketList/actions/workflows/movil.yml)
 
----
+<p>
+  <img src="docs/capturas/inicio.png" width="180" alt="Inicio, con el gasto del mes y las listas abiertas">
+  <img src="docs/capturas/lista.png" width="180" alt="Lista de la compra agrupada por zonas del súper">
+  <img src="docs/capturas/historial.png" width="180" alt="Historial de compras con paginación">
+  <img src="docs/capturas/estadisticas.png" width="180" alt="Estadísticas de gasto mensual y presupuesto">
+</p>
 
-## 🌟 ¿Qué hace especial a MarketList?
+## Pruébala
 
-MarketList no es solo una lista de tareas; es un asistente de compra que evoluciona contigo.
+| | |
+|---|---|
+| **Sin instalar nada** | [Ábrela en el navegador](https://raulguiraod.github.io/MarketList/) |
+| **Android** (8 o posterior) | [Descarga el APK](https://github.com/RaulGuiraoD/MarketList/releases/latest/download/MarketList.apk) |
+| **iPhone** (iOS 18.2 o posterior) | [Ábrela en Safari](https://raulguiraod.github.io/MarketList/) y elige Compartir > Añadir a pantalla de inicio |
 
-### 🧠 Inteligencia y Rapidez
-- **Catálogo Maestro Automático:** La aplicación recuerda cada producto que ingresas. Con el tiempo, genera patrones de sugerencias para que crear tu lista sea cuestión de segundos.
-- **Acceso a Frecuentes:** Un panel inteligente que se actualiza solo con los productos que más compras habitualmente.
-- **Predicción de Categorías:** Asigna automáticamente zonas del supermercado a tus productos para que nunca tengas que volver atrás en un pasillo.
+Para compartirla, envía la [página de instalación](https://raulguiraod.github.io/MarketList/instalar.html), que explica los pasos según el móvil.
 
-### 📝 Experiencia en Tienda
-- **Orden por Secciones:** Una vez en el súper, puedes filtrar y ordenar tu lista por zonas (Carnicería, Lácteos, Limpieza, etc.), optimizando tu recorrido.
-- **Modo Tachar Inteligente:** Al marcar un producto como "en el carrito", este se desplaza visualmente al final de la lista, manteniendo el foco en lo que aún te falta.
-- **Flexibilidad Total:** Permite cambiar el supermercado de destino sobre la marcha dentro de una lista activa, adaptando la experiencia si decides cambiar de planes.
+Los datos se guardan solo en el dispositivo. No hay cuentas ni servidor.
 
-### 📊 Control y Analítica
-- **Historial & Re-apertura:** Revisa compras pasadas para comparar precios o reabre una lista antigua para repetirla íntegramente con un solo clic.
-- **Estadísticas de Gasto:** Al finalizar, puedes registrar el importe del ticket para generar estadísticas mensuales de consumo y ahorro.
-- **Gestión Masiva:** Incluye herramientas de selección múltiple para limpiar el historial o el catálogo de forma rápida y eficiente.
+## Qué hace
 
----
+- **Orden por zonas del súper.** Asigna cada producto a su zona (Carnicería, Lácteos, Limpieza...) según el nombre, para no volver atrás por los pasillos.
+- **Catálogo que aprende.** Recuerda lo que compras y propone los productos más frecuentes.
+- **Pensada para usarse con una mano.** Lo tachado baja al final de la lista y las cantidades cambian con un toque.
+- **Historial.** Consulta compras pasadas o reabre una.
+- **Estadísticas.** Gasto por mes y por tienda, productos más comprados y presupuesto mensual.
 
-## 🎨 Identidad Visual
-La aplicación utiliza una paleta de colores orgánica y cálida, diseñada para reducir el estrés de la compra diaria:
-- **Verde Primario (`#2d5a27`):** Representa frescura y naturaleza.
-- **Fondo Cálido (`#fcfbf6`):** Evita la fatiga visual en comparación con el blanco puro.
-- **Interfaz Intuitiva:** Botones redondeados y gestos pensados para el uso con una sola mano.
+## Cómo está hecha
 
----
+MarketList empezó como una web en Django para mi pareja y la acabó usando mi familia. La versión 1.0 es una reescritura completa en Kotlin, con un solo código para los dos sistemas.
 
-## 🛠️ Stack Tecnológico
-- **Backend:** Python & Django (ORM, Gestión de Usuarios, Lógica de Negocio).
-- **Frontend:** JavaScript (ES6+), HTML5, CSS3 (Custom Properties).
-- **CSS Framework:** Bootstrap 5 (Personalizado para estética orgánica).
-- **Iconografía:** Bootstrap Icons.
+| Parte | Tecnología |
+|---|---|
+| Lenguaje e interfaz | Kotlin y Compose Multiplatform |
+| Android | App nativa, distribuida como APK firmado |
+| iPhone y navegador | Kotlin/Wasm, como web instalable con uso sin conexión |
+| Datos | Documento JSON con versiones, en el propio dispositivo |
+| Integración continua | GitHub Actions: pruebas, compilación y publicación |
 
----
+Algunas decisiones:
 
-## 🚀 Instalación Local
+- **Las reglas están separadas de las pantallas.** Son funciones puras que reciben los datos y devuelven unos nuevos, así que se prueban sin dispositivo.
+- **La migración está comprobada.** Una prueba compara las zonas asignadas a 288 productos con el resultado del código original en Python.
+- **Web instalable en el iPhone.** Evita la cuota anual de Apple en un proyecto sin ánimo de lucro.
 
-Si quieres probar MarketList en tu propio entorno:
+El razonamiento completo está en el [documento de diseño](docs/diseno-app-movil.md).
 
-1. **Clonar el repositorio:**
+## Estructura
 
-   git clone [https://github.com/RaulGuiraoD/MarketList.git](https://github.com/RaulGuiraoD/SwiftList.git)
+| Carpeta | Contenido |
+|---|---|
+| [`movil/`](movil) | **La app actual.** Cómo compilarla, en su [README](movil/README.md) |
+| [`docs/`](docs) | Diseño y capturas |
+| `core/`, `shopping/`, `catalog/`, `analytics/`, `config/`, `templates/`, `static/` | Primera versión, en Django. Se conserva como referencia y ya no se desarrolla |
 
-2. **Instalar dependencias:**
+<details>
+<summary>Ejecutar la primera versión (Django)</summary>
 
-    pip install -r requirements.txt
+1. Instala las dependencias: `pip install -r requirements.txt`
+2. Crea un archivo `.env` en la raíz con `DJANGO_SECRET_KEY`, `EMAIL_HOST_PASSWORD` y `DEBUG=True`.
+3. Prepara la base de datos y arranca: `python manage.py migrate` y `python manage.py runserver`
 
-3. **Configurar la base de datos**
+</details>
 
-    python manage.py migrate
+## Autor
 
-4. **Iniciar el servidor**
+Raúl Guirao Díaz, [@RaulGuiraoD](https://github.com/RaulGuiraoD)
 
-    python manage.py runserver
-
-Accede a http://127.0.0.1:8000 desde tu navegador (o usa el modo responsive del inspector para verlo en formato móvil).
+Letra [Outfit](https://github.com/Outfitio/Outfit-Fonts) (SIL OFL 1.1), iconos de [Bootstrap Icons](https://icons.getbootstrap.com) (MIT) y [Font Awesome Free](https://fontawesome.com) (CC BY 4.0).

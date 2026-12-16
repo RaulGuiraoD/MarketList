@@ -72,8 +72,8 @@ Historial (10 compras por página), Productos (20) y la evolución mensual de Es
 1. **Base:** proyecto que compila para Android y web, lógica con pruebas, Inicio y Lista. Hecho.
 2. **Tiendas y Productos.** Hecho.
 3. **Historial, Estadísticas y Perfil.** Hecho, junto con la paginación. Falta probarlo en el iPhone.
-4. **Copia de seguridad:** exportar e importar los datos.
-5. **Publicación:** firma estable del APK, descarga desde GitHub y README nuevo.
+4. **Copia de seguridad:** descartada para la 1.0.
+5. **Publicación:** firma estable del APK, página de instalación, descarga desde GitHub y README nuevo. Hecho.
 6. **Mejoras y correcciones,** y después fusión con `main`.
 
 ## Para el paso de mejoras

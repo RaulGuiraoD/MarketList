@@ -20,6 +20,16 @@ Desde la terminal, dentro de `movil` (en Windows, `.\gradlew.bat` en lugar de `.
 ./gradlew :webApp:wasmJsBrowserDevelopmentRun  # versión web en el navegador
 ```
 
+`androidApp:assembleDebug` genera "MarketList prueba", que se instala junto a la definitiva sin tocar sus datos.
+
+## Publicar una versión
+
+1. Sube `versionCode` (siempre) y `versionName` en `androidApp/build.gradle.kts`.
+2. Copia en esta carpeta el archivo `firma.properties`, que no está en el repositorio, y ejecuta `./gradlew :androidApp:assembleRelease`.
+3. Crea una versión en GitHub (Releases) y adjunta el APK con el nombre exacto `MarketList.apk`: los enlaces de descarga apuntan a él.
+
+La versión web se publica sola con cada cambio en `main`.
+
 ## Créditos
 
 Letra [Outfit](https://github.com/Outfitio/Outfit-Fonts) (SIL OFL 1.1), iconos de [Bootstrap Icons](https://icons.getbootstrap.com) (MIT) y [Font Awesome Free](https://fontawesome.com) (CC BY 4.0).
