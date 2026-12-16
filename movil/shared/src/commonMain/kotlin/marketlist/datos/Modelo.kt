@@ -1,0 +1,65 @@
+package marketlist.datos
+
+import kotlinx.serialization.Serializable
+
+/** Todo lo que guarda la app. [version] permite cambiar el formato sin perder datos. */
+@Serializable
+data class Datos(
+    val version: Int = VERSION_ACTUAL,
+    val perfil: Perfil = Perfil(),
+    val tiendas: List<Tienda> = emptyList(),
+    val productos: List<Producto> = emptyList(),
+    val listas: List<ListaCompra> = emptyList(),
+) {
+    fun tienda(id: String): Tienda? = tiendas.find { it.id == id }
+    fun producto(id: String): Producto? = productos.find { it.id == id }
+    fun lista(id: String): ListaCompra? = listas.find { it.id == id }
+
+    companion object {
+        const val VERSION_ACTUAL = 1
+    }
+}
+
+@Serializable
+data class Perfil(
+    val nombre: String = "",
+    val apellidos: String = "",
+    val presupuestoCentimos: Long = 0,
+)
+
+@Serializable
+data class Tienda(
+    val id: String,
+    val nombre: String,
+    /** Color en formato #rrggbb. */
+    val color: String,
+)
+
+/** Producto del catálogo. Se crea solo la primera vez que se añade a una lista. */
+@Serializable
+data class Producto(
+    val id: String,
+    val nombre: String,
+    val zona: String = ZONA_GENERAL,
+    val vecesUsado: Int = 0,
+)
+
+@Serializable
+data class ListaCompra(
+    val id: String,
+    val tiendaId: String,
+    /** Fechas en milisegundos desde 1970 (UTC). */
+    val creadaEn: Long,
+    val finalizada: Boolean = false,
+    val finalizadaEn: Long? = null,
+    val totalCentimos: Long = 0,
+    val items: List<ItemLista> = emptyList(),
+)
+
+@Serializable
+data class ItemLista(
+    val id: String,
+    val productoId: String,
+    val cantidad: Int = 1,
+    val comprado: Boolean = false,
+)
