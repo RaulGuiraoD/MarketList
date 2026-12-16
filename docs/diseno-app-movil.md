@@ -63,11 +63,15 @@ Si la versión web no va bien en el iPhone, se adapta el HTML y CSS actual solo 
 
 Inicio, Lista, Historial, Tiendas, Productos, Estadísticas y Perfil, con la misma barra inferior, colores, letra Outfit y logo. El botón de cerrar sesión desaparece.
 
+### Paginación
+
+Historial (10 compras por página), Productos (20) y la evolución mensual de Estadísticas (6). Los botones solo aparecen si hay más de una página. La lista de la compra abierta no se pagina: en el súper hace falta verla entera. "Marcar todo" selecciona todas las páginas y muestra cuántos elementos son.
+
 ## Pasos
 
-1. **Base:** proyecto que compila para Android y web, lógica con pruebas, Inicio y Lista. Se prueba en el iPhone antes de seguir.
-2. **Tiendas y Productos.**
-3. **Historial, Estadísticas y Perfil.**
+1. **Base:** proyecto que compila para Android y web, lógica con pruebas, Inicio y Lista. Hecho.
+2. **Tiendas y Productos.** Hecho.
+3. **Historial, Estadísticas y Perfil.** Hecho, junto con la paginación. Falta probarlo en el iPhone.
 4. **Copia de seguridad:** exportar e importar los datos.
 5. **Publicación:** firma estable del APK, descarga desde GitHub y README nuevo.
 6. **Mejoras y correcciones,** y después fusión con `main`.
