@@ -3,4 +3,7 @@
 .idea/
 build/
 local.properties
+firma.properties
+*.jks
+*.keystore
 *.iml
