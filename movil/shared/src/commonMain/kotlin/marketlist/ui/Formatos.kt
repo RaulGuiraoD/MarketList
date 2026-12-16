@@ -36,3 +36,24 @@ fun mesActual(momento: Long, zona: TimeZone = TimeZone.currentSystemDefault()): 
     val siguiente = primero.plus(1, DateTimeUnit.MONTH)
     return primero.atStartOfDayIn(zona).toEpochMilliseconds() to siguiente.atStartOfDayIn(zona).toEpochMilliseconds()
 }
+
+private val mesesLargos = listOf(
+    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+)
+
+/** "16 dic 2026" */
+fun fecha(momento: Long, zona: TimeZone = TimeZone.currentSystemDefault()): String {
+    val f = Instant.fromEpochMilliseconds(momento).toLocalDateTime(zona)
+    return "${f.day} ${meses[f.month.number - 1]} ${f.year}"
+}
+
+/** Meses numerados de forma seguida, para poder ordenarlos y agruparlos. */
+fun numeroDeMes(momento: Long, zona: TimeZone = TimeZone.currentSystemDefault()): Int {
+    val f = Instant.fromEpochMilliseconds(momento).toLocalDateTime(zona)
+    return f.year * 12 + f.month.number - 1
+}
+
+fun nombreDeMes(numero: Int): String = mesesLargos[numero % 12]
+fun mesYAno(numero: Int): String = "${nombreDeMes(numero)} ${numero / 12}"
+fun veces(cantidad: Int, singular: String, plural: String): String = "$cantidad ${if (cantidad == 1) singular else plural}"
