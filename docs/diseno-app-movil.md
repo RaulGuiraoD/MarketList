@@ -85,4 +85,3 @@ Fallos de la web detectados al leer el código. La migración conserva el compor
 - Los nombres pierden las mayúsculas internas: "Coca Cola" pasa a "Coca cola".
 - El gasto del mes no llegaba al saludo de Inicio. En la app ya funciona.
 - Dos hojas de estilo estaban mal enlazadas. En la app no aplica.
-- Hay una foto de perfil subida al repositorio público, en `media/avatars`.
