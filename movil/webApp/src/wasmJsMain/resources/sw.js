@@ -21,7 +21,9 @@ self.addEventListener('activate', (evento) => {
 
 self.addEventListener('fetch', (evento) => {
     if (evento.request.method !== 'GET' || !evento.request.url.startsWith(self.registration.scope)) return;
-    const buscado = evento.request.mode === 'navigate' ? './' : evento.request;
+    // Al abrir la app se ignora lo que lleve la dirección detrás; las demás páginas (instalar.html) se sirven tal cual.
+    const esLaApp = evento.request.mode === 'navigate' && new URL(evento.request.url).pathname === new URL(self.registration.scope).pathname;
+    const buscado = esLaApp ? './' : evento.request;
     evento.respondWith(caches.open(CACHE)
         .then((cache) => cache.match(buscado, { ignoreVary: true }))
         .then((guardado) => guardado || fetch(evento.request)));
