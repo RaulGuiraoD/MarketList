@@ -1,0 +1,55 @@
+name: App móvil
+
+on:
+  push:
+    branches: [app-movil, main]
+    paths: ["movil/**", ".github/workflows/movil.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: movil-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # Para publicar la versión web en la rama gh-pages.
+    defaults:
+      run:
+        working-directory: movil
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Pruebas
+        run: ./gradlew :shared:testAndroidHostTest
+
+      - name: Compilar Android y web
+        run: ./gradlew :androidApp:assembleDebug :webApp:wasmJsBrowserDistribution
+
+      - name: Guardar el APK de prueba
+        uses: actions/upload-artifact@v7
+        with:
+          name: MarketList-prueba
+          path: movil/androidApp/build/outputs/apk/debug/androidApp-debug.apk
+
+      # Solo desde main: es la web que usa la gente.
+      - name: Publicar la versión web
+        if: github.ref == 'refs/heads/main'
+        working-directory: movil/webApp/build/dist/wasmJs/productionExecutable
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Versión web de ${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
