@@ -1,3 +1,5 @@
+> **Versión antigua.** Esta rama conserva la primera MarketList, una web en Django que ya no se desarrolla. La app actual está en la [rama principal](https://github.com/RaulGuiraoD/MarketList).
+
 # 🛒 MarketList - Tu Compra, Más Fácil que Nunca
 
 **MarketList** es una aplicación web *mobile-first* diseñada para transformar la experiencia de ir al supermercado. A diferencia de las notas convencionales, MarketList aprende de tus hábitos, organiza tu ruta por el establecimiento y gestiona tus gastos de forma visual y orgánica.
