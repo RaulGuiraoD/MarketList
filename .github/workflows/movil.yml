@@ -39,7 +39,9 @@ jobs:
           name: MarketList-prueba
           path: movil/androidApp/build/outputs/apk/debug/androidApp-debug.apk
 
+      # Solo desde main: es la web que usa la gente.
       - name: Publicar la versión web
+        if: github.ref == 'refs/heads/main'
         working-directory: movil/webApp/build/dist/wasmJs/productionExecutable
         env:
           TOKEN: ${{ github.token }}

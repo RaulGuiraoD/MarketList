@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Instalar MarketList</title>
+    <meta name="description" content="Cómo instalar MarketList, la lista de la compra ordenada por zonas del súper.">
+    <meta property="og:title" content="MarketList, tu lista de la compra">
+    <meta property="og:description" content="Gratis, sin registro y funciona sin cobertura. Toca para instalarla.">
+    <meta property="og:image" content="https://raulguiraod.github.io/MarketList/icono-512.png">
+    <meta name="theme-color" content="#fcfbf6">
+    <link rel="icon" href="icono-192.png">
+    <style>
+        :root { --verde: #2d5a27; --texto: #2c2c2c; --suave: #5f5f5f; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #fcfbf6; color: var(--texto); font: 18px/1.5 system-ui, sans-serif; }
+        main { max-width: 560px; margin: 0 auto; padding: 24px 20px 48px; }
+        header { text-align: center; }
+        h1 { margin: 8px 0 4px; font-size: 1.8rem; }
+        h2 { margin: 0 0 12px; font-size: 1.3rem; }
+        p { margin: 0 0 12px; }
+        .suave { color: var(--suave); font-size: 1rem; }
+        section { background: #fff; border-radius: 20px; padding: 24px; margin-top: 20px; box-shadow: 0 2px 8px rgb(0 0 0 / .08); }
+        ol { margin: 0; padding-left: 1.4em; }
+        li { margin-bottom: 12px; padding-left: 4px; }
+        .boton { display: block; margin: 0 0 20px; padding: 16px; border-radius: 14px; background: var(--verde); color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
+        .boton:focus-visible, a:focus-visible { outline: 3px solid #0050aa; outline-offset: 3px; }
+        a { color: var(--verde); }
+        body[data-movil="android"] #iphone, body[data-movil="iphone"] #android { display: none; }
+        #otro { display: none; text-align: center; margin-top: 20px; }
+        body[data-movil] #otro { display: block; }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <img src="icono-192.png" width="120" height="120" alt="">
+        <h1>MarketList</h1>
+        <p class="suave">Tu lista de la compra, ordenada por zonas del súper. Gratis, sin registro y funciona sin cobertura.</p>
+    </header>
+
+    <section id="android">
+        <h2>En un móvil Android</h2>
+        <a class="boton" href="https://github.com/RaulGuiraoD/MarketList/releases/latest/download/MarketList.apk">Descargar MarketList</a>
+        <ol>
+            <li>Toca <b>Descargar MarketList</b>. Si el móvil avisa de que el archivo puede ser dañino, elige <b>Descargar igualmente</b>: lo dice de cualquier app que no viene de Google Play.</li>
+            <li>Abre el archivo descargado.</li>
+            <li>Si te pide permiso para instalar apps desconocidas, entra en <b>Ajustes</b>, actívalo para tu navegador y vuelve atrás.</li>
+            <li>Toca <b>Instalar</b>.</li>
+        </ol>
+        <p class="suave">Para Android 8 o posterior.</p>
+    </section>
+
+    <section id="iphone">
+        <h2>En un iPhone</h2>
+        <ol>
+            <li>Abre esta página en <b>Safari</b> y entra en <a href="./">MarketList</a>.</li>
+            <li>Toca el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba).</li>
+            <li>Baja y elige <b>Añadir a pantalla de inicio</b>.</li>
+            <li>Ábrela siempre desde el icono nuevo: ahí es donde se guardan tus listas.</li>
+        </ol>
+        <p class="suave">Para iOS 18.2 o posterior.</p>
+    </section>
+
+    <p id="otro"><a href="#todo">¿Tienes otro tipo de móvil?</a></p>
+
+    <section>
+        <h2>Tus datos</h2>
+        <p>Las listas se guardan solo en tu móvil y nadie más las ve. Si borras la app o cambias de móvil, puedes perderlas.</p>
+    </section>
+</main>
+<script>
+    const agente = navigator.userAgent;
+    if (/android/i.test(agente)) document.body.dataset.movil = 'android';
+    else if (/iphone|ipad/i.test(agente)) document.body.dataset.movil = 'iphone';
+    document.querySelector('#otro a').addEventListener('click', (evento) => {
+        evento.preventDefault();
+        delete document.body.dataset.movil;
+    });
+</script>
+</body>
+</html>
