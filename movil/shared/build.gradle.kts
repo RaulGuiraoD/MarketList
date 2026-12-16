@@ -10,9 +10,9 @@ plugins {
 }
 
 kotlin {
-    androidLibrary {
+    android {
         namespace = "marketlist.shared"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        compileSdk { version = release(37) { minorApiLevel = 1 } }
         minSdk = libs.versions.android.minSdk.get().toInt()
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
         androidResources { enable = true }
@@ -28,7 +28,7 @@ kotlin {
             api(libs.compose.foundation)
             api(libs.compose.material3)
             implementation(libs.compose.resources)
-            implementation(libs.navigation.compose)
+            api(libs.navigation.compose)
             implementation(libs.coroutines.core)
             implementation(libs.serialization.json)
             implementation(libs.datetime)
