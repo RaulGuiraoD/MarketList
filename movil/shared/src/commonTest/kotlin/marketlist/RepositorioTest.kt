@@ -21,6 +21,18 @@ class RepositorioTest {
     }
 
     @Test
+    fun losDatosDeLaVersion1SeConservan() {
+        val v1 = """{"version":1,"perfil":{"nombre":"Ana","apellidos":"","presupuestoCentimos":30000},""" +
+            """"tiendas":[{"id":"t1","nombre":"Lidl","color":"#0050aa"}],"productos":[],"listas":[]}"""
+        val almacen = AlmacenEnMemoria(v1)
+        val datos = Repositorio(almacen).datos.value
+        assertNull(almacen.apartado)
+        assertEquals(Perfil("Ana", "", 30000), datos.perfil)
+        assertEquals("Lidl", datos.tiendas.single().nombre)
+        assertEquals(2, datos.version)
+    }
+
+    @Test
     fun unDocumentoDanadoSeApartaSinMachacarlo() {
         val almacen = AlmacenEnMemoria("{esto no es json")
         assertEquals(Datos(), Repositorio(almacen).datos.value)

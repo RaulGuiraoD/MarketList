@@ -16,7 +16,8 @@ data class Datos(
     fun lista(id: String): ListaCompra? = listas.find { it.id == id }
 
     companion object {
-        const val VERSION_ACTUAL = 1
+        /** 2: el perfil guarda también el sexo y la foto. */
+        const val VERSION_ACTUAL = 2
     }
 }
 
@@ -25,7 +26,13 @@ data class Perfil(
     val nombre: String = "",
     val apellidos: String = "",
     val presupuestoCentimos: Long = 0,
+    val sexo: Sexo = Sexo.NO_INDICADO,
+    /** Foto en JPEG pequeño (256 x 256), codificada en base64. */
+    val foto: String? = null,
 )
+
+@Serializable
+enum class Sexo { NO_INDICADO, MASCULINO, FEMENINO, OTRO }
 
 @Serializable
 data class Tienda(
