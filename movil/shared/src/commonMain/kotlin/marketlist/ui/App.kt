@@ -1,6 +1,7 @@
 package marketlist.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -8,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -87,7 +89,7 @@ fun App(repositorio: Repositorio, alCrearNavegacion: suspend (NavHostController)
                     },
                     izquierda = {
                         if (enInicio) {
-                            BotonIcono(Res.drawable.ic_perfil, "Mi perfil", { navegacion.navigate(RutaPerfil) }, conFondo = true, tamano = 16.dp)
+                            BotonPerfil(datos.perfil.foto) { navegacion.navigate(RutaPerfil) }
                         } else {
                             BotonIcono(Res.drawable.ic_atras, "Volver", ::volver, conFondo = true, tamano = 16.dp)
                         }
@@ -128,11 +130,23 @@ fun App(repositorio: Repositorio, alCrearNavegacion: suspend (NavHostController)
                             )
                         }
                     }
-                    composable<RutaHistorial> { PantallaPendiente() }
-                    composable<RutaTiendas> { PantallaPendiente() }
-                    composable<RutaProductos> { PantallaPendiente() }
-                    composable<RutaEstadisticas> { PantallaPendiente() }
-                    composable<RutaPerfil> { PantallaPendiente() }
+                    composable<RutaHistorial> {
+                        PantallaHistorial(datos, repositorio::cambiar) { navegacion.navigate(RutaLista(it)) }
+                    }
+                    composable<RutaTiendas> { PantallaTiendas(datos, repositorio::cambiar) }
+                    composable<RutaProductos> { PantallaProductos(datos, repositorio::cambiar) }
+                    composable<RutaEstadisticas> { PantallaEstadisticas(datos) }
+                    composable<RutaPerfil> {
+                        PantallaPerfil(
+                            datos.perfil,
+                            alGuardar = { nuevo ->
+                                repositorio.cambiar { copy(perfil = nuevo) }
+                                navegacion.popBackStack(RutaInicio, inclusive = false)
+                                avisar("Perfil actualizado con éxito")
+                            },
+                            avisar = ::avisar,
+                        )
+                    }
                 }
             }
         }
@@ -146,9 +160,16 @@ fun App(repositorio: Repositorio, alCrearNavegacion: suspend (NavHostController)
     }
 }
 
-/** Provisional: se sustituye por la pantalla real en los pasos 2 y 3. */
 @Composable
-private fun PantallaPendiente() = AvisoVacio(Res.drawable.ic_reloj, "Esta pantalla llega en el próximo paso")
+private fun BotonPerfil(foto: String?, alPulsar: () -> Unit) {
+    Box(
+        Modifier.size(44.dp).shadow(2.dp, CircleShape).background(Color.White)
+            .clickable(role = Role.Button, onClickLabel = "Mi perfil", onClick = alPulsar),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (!FotoPerfil(foto, Modifier.fillMaxSize())) Icono(Res.drawable.ic_perfil, "Mi perfil", tamano = 16.dp)
+    }
+}
 
 @Composable
 private fun Cabecera(titulo: String, izquierda: @Composable () -> Unit, derecha: @Composable () -> Unit) {

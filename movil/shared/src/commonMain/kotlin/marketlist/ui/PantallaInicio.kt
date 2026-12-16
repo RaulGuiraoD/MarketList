@@ -202,15 +202,21 @@ private val coloresDeTienda = listOf(
     "#ea580c" to "Naranja", "#eab308" to "Amarillo", "#854d0e" to "Marrón", "#475569" to "Gris",
 )
 
+/** Crea una tienda nueva o, si se pasa [editada], cambia una que ya existe. */
 @Composable
-fun DialogoTienda(existentes: List<Tienda>, alGuardar: (String, String) -> Unit, alCerrar: () -> Unit) {
-    val campo = rememberTextFieldState()
+fun DialogoTienda(
+    existentes: List<Tienda>,
+    alGuardar: (nombre: String, color: String) -> Unit,
+    alCerrar: () -> Unit,
+    editada: Tienda? = null,
+) {
+    val campo = rememberTextFieldState(editada?.nombre.orEmpty())
     val nombre = campo.text.toString()
-    var color by rememberSaveable { mutableStateOf(coloresDeTienda.first().first) }
+    var color by rememberSaveable { mutableStateOf(editada?.color ?: coloresDeTienda.first().first) }
     val limpio = normalizarNombre(nombre)
-    val repetida = existentes.any { it.nombre == limpio }
+    val repetida = existentes.any { it.nombre == limpio && it.id != editada?.id }
 
-    Dialogo("Nueva tienda", alCerrar) {
+    Dialogo(if (editada == null) "Nueva tienda" else "Editar tienda", alCerrar) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Etiqueta("Nombre del súper")
             CampoTexto(
@@ -238,7 +244,7 @@ fun DialogoTienda(existentes: List<Tienda>, alGuardar: (String, String) -> Unit,
             }
         }
         BotonPrincipal(
-            "Guardar tienda", { alGuardar(nombre, color); alCerrar() },
+            if (editada == null) "Guardar tienda" else "Guardar cambios", { alGuardar(nombre, color); alCerrar() },
             activo = limpio.isNotEmpty() && !repetida,
         )
     }
