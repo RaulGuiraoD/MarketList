@@ -1,6 +1,13 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
+}
+
+// Datos de la firma definitiva. El archivo no está en el repositorio: sin él solo se compila la versión de prueba.
+val firma = rootProject.file("firma.properties").takeIf { it.exists() }?.let { archivo ->
+    Properties().apply { archivo.inputStream().use { load(it) } }
 }
 
 android {
@@ -11,8 +18,30 @@ android {
         applicationId = "dev.rguirao.marketlist"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 2
-        versionName = "1.0.0-prueba2"
+        versionCode = 3
+        versionName = "1.0.0"
+    }
+
+    if (firma != null) {
+        signingConfigs.create("definitiva") {
+            storeFile = file(firma.getProperty("archivo"))
+            storePassword = firma.getProperty("clave")
+            keyAlias = firma.getProperty("alias")
+            keyPassword = firma.getProperty("clave")
+        }
+    }
+
+    buildTypes {
+        // La versión de prueba tiene otro identificador: puede convivir con la definitiva sin tocar sus datos.
+        debug {
+            applicationIdSuffix = ".prueba"
+            versionNameSuffix = "-prueba"
+            manifestPlaceholders["nombre"] = "MarketList prueba"
+        }
+        release {
+            signingConfig = signingConfigs.findByName("definitiva")
+            manifestPlaceholders["nombre"] = "MarketList"
+        }
     }
 
     compileOptions {
