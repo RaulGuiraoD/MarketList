@@ -34,7 +34,7 @@ Si la versión web no va bien en el iPhone, se adapta el HTML y CSS actual solo 
 
 ## Cómo se construye
 
-- Todo lo nuevo vive en `movil/`. La web en Django no se toca hasta la 1.0.
+- Todo lo nuevo vive en `movil/`. La web en Django pasó a la rama `web-django` al publicar la 1.0.
 - `movil/shared`: lógica y pantallas, comunes a Android y web.
 - `movil/androidApp`: lo mínimo para arrancar en Android.
 - `movil/webApp`: lo mínimo para arrancar en el navegador e instalarse en el iPhone.

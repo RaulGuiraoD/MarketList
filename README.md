@@ -57,16 +57,8 @@ El razonamiento completo está en el [documento de diseño](docs/diseno-app-movi
 |---|---|
 | [`movil/`](movil) | **La app actual.** Cómo compilarla, en su [README](movil/README.md) |
 | [`docs/`](docs) | Diseño y capturas |
-| `core/`, `shopping/`, `catalog/`, `analytics/`, `config/`, `templates/`, `static/` | Primera versión, en Django. Se conserva como referencia y ya no se desarrolla |
 
-<details>
-<summary>Ejecutar la primera versión (Django)</summary>
-
-1. Instala las dependencias: `pip install -r requirements.txt`
-2. Crea un archivo `.env` en la raíz con `DJANGO_SECRET_KEY`, `EMAIL_HOST_PASSWORD` y `DEBUG=True`.
-3. Prepara la base de datos y arranca: `python manage.py migrate` y `python manage.py runserver`
-
-</details>
+La primera versión, en Django, se conserva en la rama [`web-django`](https://github.com/RaulGuiraoD/MarketList/tree/web-django) y ya no se desarrolla.
 
 ## Autor
 
