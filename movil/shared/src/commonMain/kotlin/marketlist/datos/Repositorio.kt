@@ -36,7 +36,8 @@ class Repositorio(private val almacen: Almacen) {
             null
         }
         // Un documento de una versión más nueva tampoco se toca: se aparta igual que uno dañado.
-        if (leidos != null && leidos.version <= Datos.VERSION_ACTUAL) return leidos
+        // De la versión 1 a la 2 solo hay campos nuevos con valor por defecto: basta con actualizar el número.
+        if (leidos != null && leidos.version <= Datos.VERSION_ACTUAL) return leidos.copy(version = Datos.VERSION_ACTUAL)
         almacen.apartar(texto)
         return Datos()
     }

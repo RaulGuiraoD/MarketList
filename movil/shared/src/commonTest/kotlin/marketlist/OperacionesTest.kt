@@ -82,4 +82,79 @@ class OperacionesTest {
         assertEquals(4000, leerImporte("40"))
         listOf("", "abc", "-3", "1.999", "12,5,0").forEach { assertNull(leerImporte(it), it) }
     }
+
+    @Test
+    fun editarUnaTiendaNoPermiteRepetirNombre() {
+        assertEquals("Aldi", base.editarTienda("t2", " aldi ", "#111111").tienda("t2")?.nombre)
+        assertEquals("#111111", base.editarTienda("t2", "lidl", "#111111").tienda("t2")?.color)
+        assertEquals(base, base.editarTienda("t2", "Mercadona", "#111111"))
+    }
+
+    @Test
+    fun borrarUnaTiendaBorraSoloSusListas() {
+        val datos = base.crearLista("l2", "t2", 5).finalizarLista("l1", 100, 10).borrarTienda("t1")
+        assertEquals(listOf("l2"), datos.listas.map { it.id })
+        assertEquals(listOf("Lidl"), datos.tiendas.map { it.nombre })
+    }
+
+    @Test
+    fun borrarUnProductoLoQuitaDeLasListas() {
+        val datos = base.anadirProducto("l1", "Pan", id).anadirProducto("l1", "Leche", id)
+        val pan = datos.productos.first { it.nombre == "Pan" }.id
+        val queda = datos.borrarProductos(setOf(pan))
+        assertEquals(listOf("Leche"), queda.productos.map { it.nombre })
+        assertEquals(listOf("Leche"), queda.nombres(Orden.RECIENTES))
+    }
+
+    @Test
+    fun reabrirRestaLosUsosYElImporte() {
+        val abierta = base.anadirProducto("l1", "Pan", id, 3).finalizarLista("l1", 1250, 2_000).reabrirLista("l1")
+        assertEquals(0, abierta.productos.single().vecesUsado)
+        assertEquals(0, abierta.lista("l1")?.totalCentimos)
+        assertEquals(1, abierta.listasAbiertas().size)
+        assertEquals(abierta, abierta.reabrirLista("l1"))
+    }
+
+    @Test
+    fun elHistorialNoBorraListasAbiertas() {
+        val datos = base.crearLista("l2", "t2", 5).finalizarLista("l2", 100, 10)
+        assertEquals(listOf("l1"), datos.borrarListasFinalizadas(setOf("l1", "l2")).listas.map { it.id })
+    }
+
+    @Test
+    fun elCatalogoIgnoraTildesAlOrdenarYBuscar() {
+        val datos = listOf("Zumo", "Atún", "Ñoras", "Nata", "Ázucar").fold(base) { d, n -> d.anadirProducto("l1", n, id) }
+        assertEquals(listOf("Atún", "Ázucar", "Nata", "Ñoras", "Zumo"), datos.catalogo().map { it.nombre })
+        assertEquals(listOf("Atún"), datos.catalogo("ATUN").map { it.nombre })
+    }
+
+    @Test
+    fun lasEstadisticasAgrupanPorMesYPorTienda() {
+        val datos = base.crearLista("l2", "t2", 5).crearLista("l3", "t2", 6)
+            .finalizarLista("l1", 1000, 110).finalizarLista("l2", 2500, 120).finalizarLista("l3", 500, 210)
+        assertEquals(listOf(2L to 500L, 1L to 3500L), datos.gastoPorMes { it / 100 })
+        assertEquals(
+            listOf(Triple("Lidl", 3000L, 2), Triple("Mercadona", 1000L, 1)),
+            datos.gastoPorTienda().map { Triple(it.tienda.nombre, it.totalCentimos, it.visitas) },
+        )
+        assertEquals(listOf("l3", "l2", "l1"), datos.historial().map { it.id })
+    }
+
+    @Test
+    fun laPaginacionNoPierdeNiRepiteElementos() {
+        val todos = (1..45).toList()
+        assertEquals(todos, (0..2).flatMap { todos.pagina(it, 20).elementos })
+        assertEquals(3, todos.pagina(0, 20).total)
+        assertEquals((41..45).toList(), todos.pagina(99, 20).elementos)
+        assertEquals(1, (1..20).toList().pagina(0, 20).total)
+        assertEquals(Pagina(emptyList<Int>(), 0, 1), emptyList<Int>().pagina(3, 20))
+    }
+
+    @Test
+    fun elPaginadorMuestraLasPaginasCercanas() {
+        assertEquals(listOf<Int?>(0, 1, 2), paginasVisibles(1, 3))
+        assertEquals(listOf(0, null, 4, 5, 6, null, 9), paginasVisibles(5, 10))
+        assertEquals(listOf(0, 1, 2, 3, null, 9), paginasVisibles(2, 10))
+        assertEquals(listOf(0, 1, 2, 3, 4, null, 9), paginasVisibles(3, 10))
+    }
 }
