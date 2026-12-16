@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MarketList</title>
+    <meta name="description" content="Tu lista de la compra, organizada por zonas del súper.">
+    <meta name="theme-color" content="#fcfbf6">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icono-192.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="MarketList">
+    <style>
+        html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #fcfbf6; }
+        #app { position: fixed; inset: 0; }
+        #carga {
+            position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 16px; padding: 24px; text-align: center;
+            font: 16px system-ui, sans-serif; color: #2c2c2c;
+        }
+    </style>
+</head>
+<body>
+    <div id="carga" role="status">
+        <img src="icono-192.png" width="120" height="120" alt="">
+        <span id="carga-texto">Abriendo MarketList…</span>
+    </div>
+    <div id="app"></div>
+    <script>
+        const textoCarga = document.getElementById('carga-texto');
+        function falloAlAbrir() {
+            if (document.getElementById('carga')) {
+                textoCarga.textContent = 'No se ha podido abrir. Actualiza el sistema y el navegador (en iPhone, iOS 18.2 o posterior) y vuelve a intentarlo.';
+            }
+        }
+        window.addEventListener('error', falloAlAbrir);
+        window.addEventListener('unhandledrejection', falloAlAbrir);
+        if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
+            navigator.serviceWorker.register('sw.js');
+        }
+        // Pide al navegador que no borre los datos si le falta espacio.
+        navigator.storage?.persist?.();
+    </script>
+    <script src="marketlist.js"></script>
+</body>
+</html>
