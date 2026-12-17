@@ -10,7 +10,6 @@ App móvil de listas de la compra, migrada desde una web en Django. Diseño y pa
 - Nunca cambiar el formato de `Datos` sin subir `VERSION_ACTUAL` y convertir los datos antiguos.
 - `main` publica la web que usa la familia: nada llega ahí sin probar.
 - La firma (`firma.properties`, `*.jks`) no se sube nunca.
-
 - Lo que se comparte con la familia va en `datos/Compartir.kt` y `red/`. El perfil no se comparte nunca. Si cambian las hojas, revisar `servidor/reglas.json`.
 
-Estado: 1.1 publicada; 1.2 (listas compartidas) en `listas-compartidas`. Siguiente: zonas sin distinguir tildes.
+Estado: 1.2 publicada. Siguiente: zonas sin distinguir tildes.

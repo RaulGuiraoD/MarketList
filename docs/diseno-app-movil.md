@@ -1,6 +1,6 @@
-# MarketList 1.0: diseño de la app móvil
+# MarketList: diseño de la app móvil
 
-Fecha: 16 de diciembre de 2026. Rama: `app-movil`.
+Diseño de la 1.0, del 16 de diciembre de 2026. Los cambios de cada versión posterior están al final.
 
 ## Qué se quiere y por qué
 
@@ -16,7 +16,7 @@ También es un proyecto de portfolio.
 **Queda fuera de la 1.0**
 
 - Cuentas, inicio de sesión y recuperación de contraseña.
-- Listas compartidas entre móviles.
+- Listas compartidas entre móviles (añadidas en la 1.2).
 - Importar datos de la web: se considera la versión de prueba.
 - Google Play y App Store.
 
@@ -71,10 +71,10 @@ Historial (10 compras por página), Productos (20) y la evolución mensual de Es
 
 1. **Base:** proyecto que compila para Android y web, lógica con pruebas, Inicio y Lista. Hecho.
 2. **Tiendas y Productos.** Hecho.
-3. **Historial, Estadísticas y Perfil.** Hecho, junto con la paginación. Falta probarlo en el iPhone.
+3. **Historial, Estadísticas y Perfil.** Hecho, junto con la paginación.
 4. **Copia de seguridad:** descartada para la 1.0.
 5. **Publicación:** firma estable del APK, página de instalación, descarga desde GitHub y README nuevo. Hecho.
-6. **Mejoras y correcciones,** y después fusión con `main`.
+6. **Fusión con `main`.** Hecho. Las mejoras siguientes están en las versiones 1.1 y 1.2.
 
 ## Para el paso de mejoras
 

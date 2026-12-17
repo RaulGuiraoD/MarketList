@@ -1,14 +1,18 @@
 # MarketList
 
-**La lista de la compra que se ordena como el supermercado.** App gratuita para Android e iPhone, sin registro y sin anuncios, que funciona aunque dentro del súper no haya cobertura.
+**La lista de la compra que se ordena como el supermercado y se comparte con tu familia.** App gratuita para Android e iPhone, sin registro y sin anuncios, que funciona aunque dentro del súper no haya cobertura.
 
 [![App móvil](https://github.com/RaulGuiraoD/MarketList/actions/workflows/movil.yml/badge.svg?branch=main)](https://github.com/RaulGuiraoD/MarketList/actions/workflows/movil.yml)
 
 <p>
-  <img src="docs/capturas/inicio.png" width="180" alt="Inicio, con el gasto del mes y las listas abiertas">
-  <img src="docs/capturas/lista.png" width="180" alt="Lista de la compra agrupada por zonas del súper">
-  <img src="docs/capturas/historial.png" width="180" alt="Historial de compras con paginación">
-  <img src="docs/capturas/estadisticas.png" width="180" alt="Estadísticas de gasto mensual y presupuesto">
+  <img src="docs/capturas/inicio.png" width="230" alt="Inicio, con el gasto del mes, el estado de la familia y las listas abiertas">
+  <img src="docs/capturas/lista.png" width="230" alt="Lista de la compra agrupada por zonas del súper">
+  <img src="docs/capturas/sugerencias.png" width="230" alt="Sugerencias de productos al escribir">
+</p>
+<p>
+  <img src="docs/capturas/familia.png" width="230" alt="Código para compartir las listas con la familia">
+  <img src="docs/capturas/historial.png" width="230" alt="Historial de compras con paginación">
+  <img src="docs/capturas/estadisticas.png" width="230" alt="Estadísticas de gasto mensual y presupuesto">
 </p>
 
 ## Pruébala
@@ -21,14 +25,20 @@
 
 Para compartirla, envía la [página de instalación](https://raulguiraod.github.io/MarketList/instalar.html), que explica los pasos según el móvil.
 
-Sin cuentas ni contraseñas. Los datos se guardan en el dispositivo y solo salen de él si creas una familia para compartir las listas.
+### Compartir las listas
+
+1. En tu perfil, entra en **Familia** y pulsa **Crear familia**.
+2. Envía el código a los demás.
+3. Ellos entran en **Familia > Tengo un código** y lo escriben.
+
+Sin cuentas ni contraseñas: quien tiene el código ve y cambia las listas, y se puede cambiar cuando quieras. El nombre, la foto y el presupuesto no se comparten. Si no creas una familia, nada sale de tu móvil.
 
 ## Qué hace
 
 - **Orden por zonas del súper.** Asigna cada producto a su zona (Carnicería, Lácteos, Limpieza...) según el nombre, para no volver atrás por los pasillos.
-- **Catálogo que aprende.** Recuerda lo que compras y propone los productos más frecuentes.
+- **Listas compartidas al momento.** Lo que anota o tacha uno aparece en los demás móviles. Sin cobertura se sigue anotando y se envía al volver.
+- **Sugerencias al escribir.** Recuerda lo que compras y lo propone, empezando por lo más habitual. "Jamón de york" y "jamon york" cuentan como el mismo producto.
 - **Pensada para usarse con una mano.** Lo tachado baja al final de la lista y las cantidades cambian con un toque.
-- **Listas compartidas.** Uno crea una familia y pasa el código; lo que anota cualquiera aparece en los demás móviles. Sin cobertura se sigue anotando y se envía al volver.
 - **Historial.** Consulta compras pasadas o reabre una.
 - **Estadísticas.** Gasto por mes y por tienda, productos más comprados y presupuesto mensual.
 
@@ -48,11 +58,19 @@ MarketList empezó como una web en Django para mi pareja y la acabó usando mi f
 Algunas decisiones:
 
 - **Las reglas están separadas de las pantallas.** Son funciones puras que reciben los datos y devuelven unos nuevos, así que se prueban sin dispositivo.
+- **Compartir no exige conexión ni cuenta.** Cada móvil trabaja con su copia y envía solo los campos que cambian, así que dos personas pueden tocar la misma lista a la vez.
 - **La migración está comprobada.** Una prueba compara las zonas asignadas a 288 productos con el resultado del código original en Python.
-- **Compartir sin dejar de funcionar sin conexión.** Cada móvil trabaja con su copia y envía solo los campos que cambian, así que dos personas pueden tocar la misma lista a la vez.
 - **Web instalable en el iPhone.** Evita la cuota anual de Apple en un proyecto sin ánimo de lucro.
 
-El razonamiento completo está en el [documento de diseño](docs/diseno-app-movil.md).
+### Versiones
+
+| Versión | Novedades |
+|---|---|
+| **1.2** | Listas compartidas con un código de familia |
+| **1.1** | Sugerencias al escribir, productos repetidos unificados, aviso de versión nueva y publicación automática |
+| **1.0** | Reescritura en Kotlin para Android e iPhone |
+
+Los detalles de cada una, en [Releases](https://github.com/RaulGuiraoD/MarketList/releases). El razonamiento completo está en el [documento de diseño](docs/diseno-app-movil.md).
 
 ## Estructura
 
