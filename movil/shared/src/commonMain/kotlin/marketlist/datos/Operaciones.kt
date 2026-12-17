@@ -166,7 +166,8 @@ fun Datos.anadirProducto(
                 },
             )
         } else {
-            it.copy(items = it.items + ItemLista(nuevoId(), producto.id, cantidad))
+            val orden = (it.items.maxOfOrNull { item -> item.orden } ?: -1) + 1
+            it.copy(items = it.items + ItemLista(nuevoId(), producto.id, cantidad, orden = orden))
         }
     }
 }

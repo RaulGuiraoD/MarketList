@@ -1,6 +1,7 @@
 package marketlist.datos
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonPrimitive
 
 /** Todo lo que guarda la app. [version] permite cambiar el formato sin perder datos. */
 @Serializable
@@ -10,6 +11,8 @@ data class Datos(
     val tiendas: List<Tienda> = emptyList(),
     val productos: List<Producto> = emptyList(),
     val listas: List<ListaCompra> = emptyList(),
+    /** Familia con la que se comparte todo menos el perfil. null si este móvil va por libre. */
+    val familia: Familia? = null,
 ) {
     fun tienda(id: String): Tienda? = tiendas.find { it.id == id }
     fun producto(id: String): Producto? = productos.find { it.id == id }
@@ -19,8 +22,9 @@ data class Datos(
         /**
          * 2: el perfil guarda también el sexo y la foto.
          * 3: el catálogo no tiene el mismo producto escrito de varias formas.
+         * 4: listas compartidas; los productos de una lista guardan su orden.
          */
-        const val VERSION_ACTUAL = 3
+        const val VERSION_ACTUAL = 4
     }
 }
 
@@ -72,4 +76,13 @@ data class ItemLista(
     val productoId: String,
     val cantidad: Int = 1,
     val comprado: Boolean = false,
+    /** Posición en la que se añadió a la lista. */
+    val orden: Int = 0,
+)
+
+@Serializable
+data class Familia(
+    val codigo: String,
+    /** Cambios hechos aquí que el servidor aún no tiene: ruta y valor nuevo (null es borrar). Ver Compartir.kt. */
+    val pendientes: Map<String, JsonPrimitive> = emptyMap(),
 )
