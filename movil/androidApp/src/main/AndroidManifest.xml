@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Internet solo se usa para saber si hay una versión nueva. Las listas no salen del móvil. -->
+    <!-- Internet se usa para saber si hay una versión nueva y, solo si se crea una familia, para compartir las listas. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application

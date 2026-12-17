@@ -43,6 +43,16 @@
         // Pide al navegador que no borre los datos si le falta espacio.
         navigator.storage?.persist?.();
     </script>
+    <script>
+        // Al escribir encima de un texto seleccionado, Compose puede pedir una selección más larga que el texto
+        // que queda. El navegador da error y la app se congela, así que se recorta al largo real.
+        const seleccionar = Selection.prototype.setBaseAndExtent;
+        const largo = (nodo) => nodo.nodeType === Node.TEXT_NODE ? nodo.length : nodo.childNodes.length;
+        const dentro = (nodo, posicion) => nodo ? Math.min(posicion, largo(nodo)) : posicion;
+        Selection.prototype.setBaseAndExtent = function (nodo, inicio, otroNodo, fin) {
+            return seleccionar.call(this, nodo, dentro(nodo, inicio), otroNodo, dentro(otroNodo, fin));
+        };
+    </script>
     <script src="marketlist.js"></script>
 </body>
 </html>

@@ -92,3 +92,16 @@ Fallos de la web detectados al leer el código. La migración conserva el compor
 - **Productos repetidos.** Dos nombres son el mismo producto si coinciden sin tildes, sin mayúsculas, sin palabras como "de" o "la" y sin distinguir singular y plural. "Con" y "sin" sí cuentan. Se conserva el nombre más usado.
 - **Aviso de versión nueva** en Android, consultando la última publicada en GitHub. Por eso la app pide permiso de Internet.
 - **Publicación automática** del APK firmado al fusionar con `main`.
+
+## Versión 1.2: listas compartidas
+
+La familia quería anotar en la misma lista desde varios móviles.
+
+**Se eligió** un código de familia sin cuentas, sobre Firebase Realtime Database. Se descartaron las cuentas con contraseña (más pantallas y más datos personales que cuidar), Supabase (pausa los proyectos gratuitos sin actividad) y un servidor propio en Docker (hay que pagarlo y mantenerlo).
+
+- **El móvil sigue mandando.** Cada uno trabaja con su copia. Los cambios se apuntan en una cola dentro de `Datos` y se envían cuando hay conexión.
+- **Se comparten campos, no documentos.** Los datos se reparten en "hojas" (`listas/l1/items/i2/comprado`) y solo viajan las que cambian. Si dos personas tocan cosas distintas, se conservan las dos; si tocan el mismo campo, queda el último.
+- **Sin la librería de Firebase.** No tiene versión para Kotlin/Wasm. Se usa su API REST y los avisos en directo (SSE), con el mismo código para Android y web salvo el transporte.
+- **El código es la llave.** 12 caracteres al azar de un alfabeto sin letras que se confundan (unos 59 bits). Si se escapa, se cambia desde la app y el anterior deja de valer.
+- **El perfil no se comparte:** nombre, foto y presupuesto son de cada uno.
+- **`VERSION_ACTUAL` pasa a 4:** cada producto de una lista guarda su `orden`, para verse igual en todos los móviles.

@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "familias": {
+      "$codigo": {
+        ".read": "$codigo.length === 12",
+        ".write": "$codigo.length === 12",
+        ".validate": "newData.child('info/creadaEn').isNumber()",
+        "info": {
+          "creadaEn": { ".validate": "newData.isNumber()" },
+          "$otro": { ".validate": false }
+        },
+        "tiendas": { "$id": { "$campo": { ".validate": "newData.isString() && newData.val().length <= 500" } } },
+        "productos": { "$id": { "$campo": { ".validate": "newData.isNumber() || (newData.isString() && newData.val().length <= 500)" } } },
+        "listas": { "$id": { ".validate": "newData.hasChildren()" } },
+        "$otro": { ".validate": false }
+      }
+    }
+  }
+}

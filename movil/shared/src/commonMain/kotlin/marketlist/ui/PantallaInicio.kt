@@ -34,13 +34,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import marketlist.datos.*
 import marketlist.recursos.*
+import marketlist.red.EstadoFamilia
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun PantallaInicio(
     datos: Datos,
+    estadoFamilia: EstadoFamilia,
     actualizacion: Actualizacion?,
     cambiar: (Datos.() -> Datos) -> Unit,
+    abrirFamilia: () -> Unit,
     abrirLista: (String) -> Unit,
 ) {
     var creandoTienda by rememberSaveable { mutableStateOf(false) }
@@ -53,7 +56,18 @@ fun PantallaInicio(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (actualizacion != null) item { AvisoActualizacion(actualizacion) }
-        item { Saludo(datos) }
+        item {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Saludo(datos)
+                datos.familia?.let { familia ->
+                    Box(
+                        Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = abrirFamilia)
+                            .heightIn(min = 44.dp).padding(horizontal = 16.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { EstadoDeFamilia(estadoFamilia, familia.pendientes.size) }
+                }
+            }
+        }
         item {
             NuevaLista(
                 tiendas = datos.tiendas.sortedBy { it.nombre },

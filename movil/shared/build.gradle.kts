@@ -29,7 +29,7 @@ kotlin {
             api(libs.compose.material3)
             implementation(libs.compose.resources)
             api(libs.navigation.compose)
-            implementation(libs.coroutines.core)
+            api(libs.coroutines.core)
             implementation(libs.serialization.json)
             implementation(libs.datetime)
         }
@@ -38,6 +38,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.coroutines.test)
         }
     }
 }

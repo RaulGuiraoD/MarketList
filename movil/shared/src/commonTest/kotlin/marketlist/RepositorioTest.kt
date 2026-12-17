@@ -3,7 +3,7 @@ package marketlist
 import marketlist.datos.*
 import kotlin.test.*
 
-private class AlmacenEnMemoria(var texto: String? = null) : Almacen {
+internal class AlmacenEnMemoria(var texto: String? = null) : Almacen {
     var apartado: String? = null
     override fun leer() = texto
     override fun guardar(texto: String) { this.texto = texto }
