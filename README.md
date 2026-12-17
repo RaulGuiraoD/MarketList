@@ -23,7 +23,7 @@
 | **Android** (8 o posterior) | [Descarga el APK](https://github.com/RaulGuiraoD/MarketList/releases/latest/download/MarketList.apk) |
 | **iPhone** (iOS 18.2 o posterior) | [Ábrela en Safari](https://raulguiraod.github.io/MarketList/) y elige Compartir > Añadir a pantalla de inicio |
 
-Para compartirla, envía la [página de instalación](https://raulguiraod.github.io/MarketList/instalar.html), que explica los pasos según el móvil.
+Para compartirla, envía la [página de instalación](https://raulguiraod.github.io/MarketList/instalar.html), que explica los pasos según el móvil. Todo lo que hace, con capturas, está en la [guía de uso](https://raulguiraod.github.io/MarketList/guia.html).
 
 ### Compartir las listas
 

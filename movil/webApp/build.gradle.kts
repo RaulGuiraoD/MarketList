@@ -33,13 +33,18 @@ tasks.named<ProcessResources>("wasmJsProcessResources") {
     filesMatching("index.html") { filter { it.replace("__VERSION_APP__", version) } }
 }
 
+// Páginas para leer en el navegador. No se guardan en el móvil, y cambiarlas no avisa de una versión nueva de la app.
+val paginasSueltas = setOf("instalar.html", "guia.html", "guia")
+
 // Escribe en sw.js la lista de archivos que se guardan en el móvil y una versión que cambia con su contenido.
 tasks.named("wasmJsBrowserDistribution") {
+    val fuera = paginasSueltas
     val carpeta = layout.buildDirectory.dir("dist/wasmJs/productionExecutable")
     doLast {
         val raiz = carpeta.get().asFile
         val archivos = raiz.walkTopDown()
             .filter { it.isFile && it.name != "sw.js" && it.extension !in setOf("map", "txt") }
+            .filter { it.relativeTo(raiz).invariantSeparatorsPath.substringBefore('/') !in fuera }
             .sortedBy { it.relativeTo(raiz).invariantSeparatorsPath }
             .toList()
         val resumen = MessageDigest.getInstance("SHA-256")
