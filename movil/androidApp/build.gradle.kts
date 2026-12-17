@@ -18,8 +18,8 @@ android {
         applicationId = "dev.rguirao.marketlist"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 3
-        versionName = "1.0.0"
+        versionCode = 4
+        versionName = "1.1.0"
     }
 
     if (firma != null) {
@@ -53,4 +53,5 @@ android {
 dependencies {
     implementation(project(":shared"))
     implementation(libs.activity.compose)
+    implementation(libs.coroutines.core)
 }
