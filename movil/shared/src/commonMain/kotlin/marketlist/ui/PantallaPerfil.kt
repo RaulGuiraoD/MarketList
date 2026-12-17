@@ -36,7 +36,7 @@ private val nombresDeSexo = mapOf(
 )
 
 @Composable
-fun PantallaPerfil(perfil: Perfil, alGuardar: (Perfil) -> Unit, avisar: (String) -> Unit) {
+fun PantallaPerfil(perfil: Perfil, alGuardar: (Perfil) -> Unit, avisar: (String) -> Unit, abrirFamilia: () -> Unit) {
     val nombre = rememberTextFieldState(perfil.nombre)
     val apellidos = rememberTextFieldState(perfil.apellidos)
     val presupuesto = rememberTextFieldState(
@@ -75,6 +75,18 @@ fun PantallaPerfil(perfil: Perfil, alGuardar: (Perfil) -> Unit, avisar: (String)
                         color = Colores.textoSuave, fontSize = 14.sp,
                     )
                 }
+            }
+        }
+        Tarjeta(radio = 20.dp) {
+            Row(
+                Modifier.clickable(role = Role.Button, onClick = abrirFamilia).padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Familia", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    Text("Comparte las listas con otros móviles", color = Colores.textoSuave, fontSize = 14.sp)
+                }
+                Icono(Res.drawable.ic_siguiente, null, Colores.verde, 16.dp)
             }
         }
         Tarjeta(radio = 20.dp) {

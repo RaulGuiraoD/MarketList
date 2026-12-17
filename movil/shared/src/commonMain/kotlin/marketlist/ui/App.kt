@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import marketlist.datos.*
 import marketlist.recursos.*
+import marketlist.red.Sincronizador
 import org.jetbrains.compose.resources.DrawableResource
 
 @Serializable object RutaInicio
@@ -37,6 +38,7 @@ import org.jetbrains.compose.resources.DrawableResource
 @Serializable object RutaProductos
 @Serializable object RutaEstadisticas
 @Serializable object RutaPerfil
+@Serializable object RutaFamilia
 
 private class Pestana(val ruta: Any, val nombre: String, val titulo: String, val icono: DrawableResource)
 
@@ -50,15 +52,19 @@ private val pestanas = listOf(
 
 /**
  * [alCrearNavegacion] permite a la web enlazar el botón "atrás" del navegador.
+ * [compartir] abre el menú de compartir del móvil con un texto.
  * [actualizacion] es la versión nueva que se puede descargar; en la web siempre es null, porque se actualiza sola.
  */
 @Composable
 fun App(
     repositorio: Repositorio,
+    sincronizador: Sincronizador,
+    compartir: (String) -> Unit,
     actualizacion: Actualizacion? = null,
     alCrearNavegacion: suspend (NavHostController) -> Unit = {},
 ) {
     val datos by repositorio.datos.collectAsState()
+    val estadoFamilia by sincronizador.estado.collectAsState()
     val navegacion = rememberNavController()
     val entrada by navegacion.currentBackStackEntryAsState()
     val avisos = remember { SnackbarHostState() }
@@ -92,6 +98,7 @@ fun App(
                     titulo = when {
                         lista != null -> datos.tienda(lista.tiendaId)?.nombre.orEmpty()
                         destino?.hasRoute(RutaPerfil::class) == true -> "Mi perfil"
+                        destino?.hasRoute(RutaFamilia::class) == true -> "Familia"
                         else -> pestana?.titulo ?: "MarketList"
                     },
                     izquierda = {
@@ -123,7 +130,11 @@ fun App(
             Box(Modifier.fillMaxSize().padding(margen).consumeWindowInsets(margen), contentAlignment = Alignment.TopCenter) {
                 NavHost(navegacion, RutaInicio, Modifier.widthIn(max = 600.dp).fillMaxSize()) {
                     composable<RutaInicio> {
-                        PantallaInicio(datos, actualizacion, repositorio::cambiar) { navegacion.navigate(RutaLista(it)) }
+                        PantallaInicio(
+                            datos, estadoFamilia, actualizacion, repositorio::cambiar,
+                            abrirFamilia = { navegacion.navigate(RutaFamilia) },
+                            abrirLista = { navegacion.navigate(RutaLista(it)) },
+                        )
                     }
                     composable<RutaLista> { pantalla ->
                         val abierta = datos.lista(pantalla.toRoute<RutaLista>().id)
@@ -152,8 +163,10 @@ fun App(
                                 avisar("Perfil actualizado con éxito")
                             },
                             avisar = ::avisar,
+                            abrirFamilia = { navegacion.navigate(RutaFamilia) },
                         )
                     }
+                    composable<RutaFamilia> { PantallaFamilia(datos, sincronizador, alcance, compartir, ::avisar) }
                 }
             }
         }
