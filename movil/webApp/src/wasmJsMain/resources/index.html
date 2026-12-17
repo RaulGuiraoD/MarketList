@@ -37,8 +37,37 @@
         }
         window.addEventListener('error', falloAlAbrir);
         window.addEventListener('unhandledrejection', falloAlAbrir);
+        // Lo que la app necesita saber de las versiones. Lo usa Main.kt.
+        window.versiones = { instalada: '__VERSION_APP__', hayNueva: false, alHaberNueva: null, actualizar: () => location.reload() };
         if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
-            navigator.serviceWorker.register('sw.js');
+            const servicio = navigator.serviceWorker;
+            const avisar = () => { versiones.hayNueva = true; versiones.alHaberNueva?.(); };
+            servicio.register('sw.js').then((registro) => {
+                versiones.actualizar = () => {
+                    if (!registro.waiting) return location.reload();
+                    registro.waiting.postMessage('actualizar');
+                    setTimeout(() => location.reload(), 5000); // Por si el navegador no avisa del cambio.
+                };
+                if (registro.waiting && servicio.controller) avisar();
+                registro.addEventListener('updatefound', () => {
+                    const nuevo = registro.installing;
+                    // Sin controlador es la primera visita, no una actualización.
+                    nuevo.addEventListener('statechange', () => { if (nuevo.state === 'installed' && servicio.controller) avisar(); });
+                });
+                // En el iPhone la app puede pasar días abierta: se mira al volver a ella, como mucho cada 10 minutos.
+                let ultima = Date.now();
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState !== 'visible' || Date.now() - ultima < 600000) return;
+                    ultima = Date.now();
+                    registro.update().catch(() => {});
+                });
+            });
+            // Al activarse la versión nueva se recarga para usarla. La primera vez solo empieza a funcionar sin conexión.
+            let teniaVersion = !!servicio.controller;
+            servicio.addEventListener('controllerchange', () => {
+                if (teniaVersion) location.reload();
+                teniaVersion = true;
+            });
         }
         // Pide al navegador que no borre los datos si le falta espacio.
         navigator.storage?.persist?.();

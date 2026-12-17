@@ -53,14 +53,16 @@ private val pestanas = listOf(
 /**
  * [alCrearNavegacion] permite a la web enlazar el botón "atrás" del navegador.
  * [compartir] abre el menú de compartir del móvil con un texto.
- * [actualizacion] es la versión nueva que se puede descargar; en la web siempre es null, porque se actualiza sola.
+ * [version] es la instalada. [actualizacion] es la nueva, si la hay, y [actualizar] la instala.
  */
 @Composable
 fun App(
     repositorio: Repositorio,
     sincronizador: Sincronizador,
     compartir: (String) -> Unit,
-    actualizacion: Actualizacion? = null,
+    version: String,
+    actualizacion: Actualizacion?,
+    actualizar: () -> Unit,
     alCrearNavegacion: suspend (NavHostController) -> Unit = {},
 ) {
     val datos by repositorio.datos.collectAsState()
@@ -132,6 +134,7 @@ fun App(
                     composable<RutaInicio> {
                         PantallaInicio(
                             datos, estadoFamilia, actualizacion, repositorio::cambiar,
+                            actualizar = actualizar,
                             abrirFamilia = { navegacion.navigate(RutaFamilia) },
                             abrirLista = { navegacion.navigate(RutaLista(it)) },
                         )
@@ -156,7 +159,7 @@ fun App(
                     composable<RutaEstadisticas> { PantallaEstadisticas(datos) }
                     composable<RutaPerfil> {
                         PantallaPerfil(
-                            datos.perfil,
+                            datos.perfil, version,
                             alGuardar = { nuevo ->
                                 repositorio.cambiar { copy(perfil = nuevo) }
                                 navegacion.popBackStack(RutaInicio, inclusive = false)

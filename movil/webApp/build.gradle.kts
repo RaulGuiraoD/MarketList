@@ -24,6 +24,15 @@ kotlin {
     }
 }
 
+// El número de versión es el de Android. Se escribe en index.html para enseñarlo en el perfil.
+val versionDeLaApp = Regex("versionName = \"(.+)\"")
+    .find(rootProject.file("androidApp/build.gradle.kts").readText())!!.groupValues[1]
+tasks.named<ProcessResources>("wasmJsProcessResources") {
+    val version = versionDeLaApp
+    inputs.property("version", version)
+    filesMatching("index.html") { filter { it.replace("__VERSION_APP__", version) } }
+}
+
 // Escribe en sw.js la lista de archivos que se guardan en el móvil y una versión que cambia con su contenido.
 tasks.named("wasmJsBrowserDistribution") {
     val carpeta = layout.buildDirectory.dir("dist/wasmJs/productionExecutable")
