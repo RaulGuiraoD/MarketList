@@ -29,7 +29,17 @@ class RepositorioTest {
         assertNull(almacen.apartado)
         assertEquals(Perfil("Ana", "", 30000), datos.perfil)
         assertEquals("Lidl", datos.tiendas.single().nombre)
-        assertEquals(2, datos.version)
+        assertEquals(Datos.VERSION_ACTUAL, datos.version)
+    }
+
+    @Test
+    fun alActualizarSeJuntanLosProductosRepetidos() {
+        val v2 = """{"version":2,"tiendas":[{"id":"t1","nombre":"Lidl","color":"#0050aa"}],"productos":[""" +
+            """{"id":"a","nombre":"Jamon york","vecesUsado":1},{"id":"b","nombre":"Jamón de york","vecesUsado":4}],""" +
+            """"listas":[{"id":"l1","tiendaId":"t1","creadaEn":1,"items":[{"id":"i","productoId":"a","cantidad":2}]}]}"""
+        val datos = Repositorio(AlmacenEnMemoria(v2)).datos.value
+        assertEquals(listOf(Producto("b", "Jamón de york", vecesUsado = 5)), datos.productos)
+        assertEquals("b", datos.listas.single().items.single().productoId)
     }
 
     @Test

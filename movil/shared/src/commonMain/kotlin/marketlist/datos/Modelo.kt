@@ -16,8 +16,11 @@ data class Datos(
     fun lista(id: String): ListaCompra? = listas.find { it.id == id }
 
     companion object {
-        /** 2: el perfil guarda también el sexo y la foto. */
-        const val VERSION_ACTUAL = 2
+        /**
+         * 2: el perfil guarda también el sexo y la foto.
+         * 3: el catálogo no tiene el mismo producto escrito de varias formas.
+         */
+        const val VERSION_ACTUAL = 3
     }
 }
 

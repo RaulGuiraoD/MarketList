@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -36,7 +37,12 @@ import marketlist.recursos.*
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
-fun PantallaInicio(datos: Datos, cambiar: (Datos.() -> Datos) -> Unit, abrirLista: (String) -> Unit) {
+fun PantallaInicio(
+    datos: Datos,
+    actualizacion: Actualizacion?,
+    cambiar: (Datos.() -> Datos) -> Unit,
+    abrirLista: (String) -> Unit,
+) {
     var creandoTienda by rememberSaveable { mutableStateOf(false) }
     var borrando by remember { mutableStateOf<ListaCompra?>(null) }
     val abiertas = datos.listasAbiertas()
@@ -46,6 +52,7 @@ fun PantallaInicio(datos: Datos, cambiar: (Datos.() -> Datos) -> Unit, abrirList
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (actualizacion != null) item { AvisoActualizacion(actualizacion) }
         item { Saludo(datos) }
         item {
             NuevaLista(
@@ -95,6 +102,22 @@ fun PantallaInicio(datos: Datos, cambiar: (Datos.() -> Datos) -> Unit, abrirList
             alConfirmar = { cambiar { borrarListaAbierta(lista.id) } },
             alCerrar = { borrando = null },
         )
+    }
+}
+
+@Composable
+private fun AvisoActualizacion(actualizacion: Actualizacion) {
+    val enlaces = LocalUriHandler.current
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Colores.verdeClaro)
+            .clickable(role = Role.Button) { enlaces.openUri(actualizacion.enlace) }.padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Hay una versión nueva (${actualizacion.version})", color = Colores.verde, fontWeight = FontWeight.Bold)
+            Text("Toca para descargarla e instálala encima: no pierdes tus listas.", fontSize = 14.sp)
+        }
+        Icono(Res.drawable.ic_siguiente, null, Colores.verde, 16.dp)
     }
 }
 

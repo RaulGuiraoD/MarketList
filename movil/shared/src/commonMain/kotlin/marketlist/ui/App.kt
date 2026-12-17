@@ -48,9 +48,16 @@ private val pestanas = listOf(
     Pestana(RutaEstadisticas, "Stats", "Estadísticas", Res.drawable.ic_estadisticas),
 )
 
-/** [alCrearNavegacion] permite a la web enlazar el botón "atrás" del navegador. */
+/**
+ * [alCrearNavegacion] permite a la web enlazar el botón "atrás" del navegador.
+ * [actualizacion] es la versión nueva que se puede descargar; en la web siempre es null, porque se actualiza sola.
+ */
 @Composable
-fun App(repositorio: Repositorio, alCrearNavegacion: suspend (NavHostController) -> Unit = {}) {
+fun App(
+    repositorio: Repositorio,
+    actualizacion: Actualizacion? = null,
+    alCrearNavegacion: suspend (NavHostController) -> Unit = {},
+) {
     val datos by repositorio.datos.collectAsState()
     val navegacion = rememberNavController()
     val entrada by navegacion.currentBackStackEntryAsState()
@@ -116,7 +123,7 @@ fun App(repositorio: Repositorio, alCrearNavegacion: suspend (NavHostController)
             Box(Modifier.fillMaxSize().padding(margen).consumeWindowInsets(margen), contentAlignment = Alignment.TopCenter) {
                 NavHost(navegacion, RutaInicio, Modifier.widthIn(max = 600.dp).fillMaxSize()) {
                     composable<RutaInicio> {
-                        PantallaInicio(datos, repositorio::cambiar) { navegacion.navigate(RutaLista(it)) }
+                        PantallaInicio(datos, actualizacion, repositorio::cambiar) { navegacion.navigate(RutaLista(it)) }
                     }
                     composable<RutaLista> { pantalla ->
                         val abierta = datos.lista(pantalla.toRoute<RutaLista>().id)

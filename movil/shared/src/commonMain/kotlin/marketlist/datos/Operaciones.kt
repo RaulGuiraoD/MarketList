@@ -44,6 +44,42 @@ fun Datos.borrarTienda(id: String): Datos =
 
 // --- Catálogo ---
 
+/** El producto del catálogo que corresponde a ese nombre, aunque esté escrito de otra forma. */
+fun Datos.productoLlamado(nombre: String): Producto? {
+    val limpio = normalizarNombre(nombre)
+    if (limpio.isEmpty()) return null
+    val clave = claveProducto(limpio)
+    return productos.find { it.nombre == limpio } ?: productos.find { claveProducto(it.nombre) == clave }
+}
+
+/**
+ * Junta los productos que son el mismo escrito de varias formas. Se queda el más usado, suma los usos
+ * y lo sustituye en todas las listas.
+ */
+fun Datos.unirDuplicados(): Datos {
+    val grupos = productos.groupBy { claveProducto(it.nombre) }.values
+    if (grupos.all { it.size == 1 }) return this
+    val unidos = grupos.map { grupo ->
+        val elegido = grupo.maxBy { it.vecesUsado }
+        elegido.copy(
+            vecesUsado = grupo.sumOf { it.vecesUsado },
+            zona = if (elegido.zona != ZONA_GENERAL) elegido.zona else grupo.firstOrNull { it.zona != ZONA_GENERAL }?.zona ?: ZONA_GENERAL,
+        )
+    }
+    val nuevoId = grupos.flatMap { grupo -> grupo.map { it.id to grupo.maxBy { p -> p.vecesUsado }.id } }.toMap()
+    return copy(
+        productos = unidos,
+        listas = listas.map { lista ->
+            val items = lista.items.map { it.copy(productoId = nuevoId[it.productoId] ?: it.productoId) }
+            lista.copy(
+                items = items.groupBy { it.productoId }.values.map { mismos ->
+                    mismos.first().copy(cantidad = mismos.sumOf { it.cantidad }, comprado = mismos.all { it.comprado })
+                },
+            )
+        },
+    )
+}
+
 /** Los quita también de todas las listas en las que estén. */
 fun Datos.borrarProductos(ids: Set<String>): Datos = copy(
     productos = productos.filterNot { it.id in ids },
@@ -101,7 +137,7 @@ private fun Datos.sumarUsos(lista: ListaCompra, signo: Int): Datos {
 
 // --- Productos dentro de una lista ---
 
-/** Añade el producto, o suma la cantidad si ya estaba en la lista. */
+/** Añade el producto, o suma la cantidad si ya estaba en la lista, aunque se haya escrito de otra forma. */
 fun Datos.anadirProducto(
     listaId: String,
     nombre: String,
@@ -112,10 +148,10 @@ fun Datos.anadirProducto(
     val lista = lista(listaId)
     if (limpio.isEmpty() || lista == null || lista.finalizada) return this
 
-    val existente = productos.find { it.nombre == limpio }
+    val existente = productoLlamado(limpio)
     val producto = when {
         existente == null -> Producto(nuevoId(), limpio, zonaDe(limpio))
-        existente.zona == ZONA_GENERAL -> existente.copy(zona = zonaDe(limpio))
+        existente.zona == ZONA_GENERAL -> existente.copy(zona = zonaDe(existente.nombre))
         else -> existente
     }
     val catalogo =
@@ -165,6 +201,22 @@ fun Datos.filas(lista: ListaCompra, orden: Orden): List<Fila> {
 fun Datos.frecuentes(): List<Producto> =
     productos.sortedByDescending { it.vecesUsado }.take(MAX_FRECUENTES)
 
+/**
+ * Productos que se ofrecen mientras se escribe, los más usados primero. Sin texto, los que aún no están
+ * pendientes en la lista. Con texto, los que empiezan así y después los que tienen otra palabra que empieza así.
+ */
+fun Datos.sugerencias(lista: ListaCompra, texto: String, cantidad: Int = 8): List<Producto> {
+    val porUso = productos.sortedByDescending { it.vecesUsado }
+    val buscado = sinTildes(texto.trim())
+    if (buscado.isEmpty()) {
+        val pendientes = lista.items.filterNot { it.comprado }.map { it.productoId }.toSet()
+        return porUso.filterNot { it.id in pendientes }.take(cantidad)
+    }
+    val (empiezan, resto) = porUso.partition { sinTildes(it.nombre).startsWith(buscado) }
+    val otraPalabra = resto.filter { producto -> palabras(producto.nombre).any { it.startsWith(buscado) } }
+    return (empiezan + otraPalabra).filterNot { sinTildes(it.nombre) == buscado }.take(cantidad)
+}
+
 fun Datos.listasAbiertas(): List<ListaCompra> =
     listas.filterNot { it.finalizada }.sortedByDescending { it.creadaEn }
 
@@ -180,21 +232,6 @@ fun Datos.historial(): List<ListaCompra> =
 fun Datos.catalogo(busqueda: String = ""): List<Producto> {
     val buscado = sinTildes(busqueda.trim())
     return productos.filter { buscado in sinTildes(it.nombre) }.sortedBy { sinTildes(it.nombre) }
-}
-
-/** Las eñes se ordenan justo después de la n. */
-private fun sinTildes(texto: String): String = buildString {
-    texto.lowercase().forEach {
-        when (it) {
-            'á', 'à' -> append('a')
-            'é', 'è' -> append('e')
-            'í', 'ï' -> append('i')
-            'ó', 'ò' -> append('o')
-            'ú', 'ü' -> append('u')
-            'ñ' -> append("n~")
-            else -> append(it)
-        }
-    }
 }
 
 // --- Estadísticas ---
