@@ -2,7 +2,9 @@ name: App móvil
 
 on:
   push:
-    branches: [app-movil, main]
+    branches: [main]
+    paths: ["movil/**", ".github/workflows/movil.yml"]
+  pull_request:
     paths: ["movil/**", ".github/workflows/movil.yml"]
   workflow_dispatch:
 
@@ -15,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
-      contents: write # Para publicar la versión web en la rama gh-pages.
+      contents: write # Para publicar la web en la rama gh-pages y el APK en Releases.
     defaults:
       run:
         working-directory: movil
@@ -53,3 +55,33 @@ jobs:
           git add -A
           git commit -qm "Versión web de ${GITHUB_SHA::7}"
           git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+
+      # Publica el APK cuando cambia versionName. La firma está en los secretos del repositorio (ver movil/README.md).
+      - name: Publicar el APK
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIRMA_BASE64: ${{ secrets.FIRMA_BASE64 }}
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' androidApp/build.gradle.kts)
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "La versión $version ya está publicada."
+            exit 0
+          fi
+          if [ -z "$FIRMA_BASE64" ] || [ -z "$FIRMA_CLAVE" ]; then
+            echo "::error::Falta la firma: la web está publicada, pero el APK $version no. Añade los secretos FIRMA_BASE64 y FIRMA_CLAVE y vuelve a ejecutar."
+            exit 1
+          fi
+          firma="$RUNNER_TEMP/marketlist.jks"
+          trap 'rm -f "$firma" firma.properties' EXIT
+          printf '%s' "$FIRMA_BASE64" | base64 -di > "$firma"
+          printf 'archivo=%s\nalias=marketlist\nclave=%s\n' "$firma" "$FIRMA_CLAVE" > firma.properties
+          ./gradlew :androidApp:assembleRelease
+          cp androidApp/build/outputs/apk/release/androidApp-release.apk "$RUNNER_TEMP/MarketList.apk"
+          huella=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$RUNNER_TEMP/MarketList.apk" | sed -n 's/.*SHA-256 digest: //p' | head -1)
+          if [ "$huella" != "b6d3608281c2bb55ecb8769290839571ceb0acc363914bd83981b8f6e2f5a24c" ]; then
+            echo "::error::El APK no lleva la firma de MarketList: los móviles que ya la tienen no podrían actualizarse."
+            exit 1
+          fi
+          gh release create "v$version" "$RUNNER_TEMP/MarketList.apk" --target "$GITHUB_SHA" --title "MarketList $version" --notes-file NOVEDADES.md

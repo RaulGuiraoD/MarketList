@@ -24,11 +24,11 @@ Desde la terminal, dentro de `movil` (en Windows, `.\gradlew.bat` en lugar de `.
 
 ## Publicar una versión
 
-1. Sube `versionCode` (siempre) y `versionName` en `androidApp/build.gradle.kts`.
-2. Copia en esta carpeta el archivo `firma.properties`, que no está en el repositorio, y ejecuta `./gradlew :androidApp:assembleRelease`.
-3. Crea una versión en GitHub (Releases) y adjunta el APK con el nombre exacto `MarketList.apk`: los enlaces de descarga apuntan a él.
+1. En una rama, sube `versionCode` y `versionName` en `androidApp/build.gradle.kts` y cuenta los cambios en `NOVEDADES.md`.
+2. Abre un pull request hacia `main`. GitHub pasa las pruebas y compila.
+3. Al fusionarlo se publican solos la web y el APK firmado, en Releases. Los móviles Android ven un aviso en Inicio.
 
-La versión web se publica sola con cada cambio en `main`.
+Hacen falta dos secretos en Settings > Secrets and variables > Actions: `FIRMA_BASE64`, el archivo `marketlist.jks` en base64, y `FIRMA_CLAVE`, su clave.
 
 ## Créditos
 

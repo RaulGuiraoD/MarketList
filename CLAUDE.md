@@ -11,4 +11,4 @@ App móvil de listas de la compra, migrada desde una web en Django. Diseño y pa
 - `main` publica la web que usa la familia: nada llega ahí sin probar.
 - La firma (`firma.properties`, `*.jks`) no se sube nunca.
 
-Estado: versión 1.0 publicada. Siguiente: mejoras y correcciones, listadas al final del documento de diseño.
+Estado: 1.1 lista en pull request. Siguiente: listas compartidas entre móviles (pendiente de decidir cómo) y zonas sin distinguir tildes.
