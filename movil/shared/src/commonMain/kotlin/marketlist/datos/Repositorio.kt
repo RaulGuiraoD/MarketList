@@ -36,10 +36,15 @@ class Repositorio(private val almacen: Almacen) {
             null
         }
         // Un documento de una versión más nueva tampoco se toca: se aparta igual que uno dañado.
-        // De la versión 1 a la 2 solo hay campos nuevos con valor por defecto: basta con actualizar el número.
-        if (leidos != null && leidos.version <= Datos.VERSION_ACTUAL) return leidos.copy(version = Datos.VERSION_ACTUAL)
+        if (leidos != null && leidos.version <= Datos.VERSION_ACTUAL) return actualizar(leidos)
         almacen.apartar(texto)
         return Datos()
+    }
+
+    /** Convierte los datos de versiones anteriores. De la 1 a la 2 solo había campos nuevos con valor por defecto. */
+    private fun actualizar(leidos: Datos): Datos {
+        val sinRepetidos = if (leidos.version < 3) leidos.unirDuplicados() else leidos
+        return sinRepetidos.copy(version = Datos.VERSION_ACTUAL)
     }
 
     private companion object {

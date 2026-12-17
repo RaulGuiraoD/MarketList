@@ -4,9 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -22,6 +24,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
@@ -65,9 +70,13 @@ fun PantallaLista(
         ) {
             item(key = "cabecera") {
                 if (abierta) {
-                    AnadirProducto(datos) { nombre, desdeSugerencia ->
+                    AnadirProducto(datos, lista) { nombre, desdeSugerencia ->
+                        val conocido = datos.productoLlamado(nombre)?.nombre
                         cambiar { anadirProducto(lista.id, nombre, ::nuevoId) }
-                        if (desdeSugerencia) avisar("Producto añadido: $nombre")
+                        when {
+                            desdeSugerencia -> avisar("Producto añadido: $nombre")
+                            conocido != null && conocido != normalizarNombre(nombre) -> avisar("Añadido como $conocido, que ya tenías")
+                        }
                     }
                 } else {
                     CompraFinalizada(lista)
@@ -128,10 +137,14 @@ fun PantallaLista(
 }
 
 @Composable
-private fun AnadirProducto(datos: Datos, alAnadir: (nombre: String, desdeSugerencia: Boolean) -> Unit) {
+private fun AnadirProducto(datos: Datos, lista: ListaCompra, alAnadir: (nombre: String, desdeSugerencia: Boolean) -> Unit) {
     val campo = rememberTextFieldState()
     val texto = campo.text.toString()
     var verFrecuentes by rememberSaveable { mutableStateOf(false) }
+    // Se activa al tocar el campo y ya no se quita: si las sugerencias se ocultaran al perder el foco,
+    // en el navegador desaparecerían antes de registrar el toque sobre ellas.
+    var verSugerencias by rememberSaveable { mutableStateOf(false) }
+    val foco = remember { FocusRequester() }
     val enviar = {
         if (campo.text.isNotBlank()) {
             alAnadir(campo.text.toString(), false)
@@ -143,7 +156,7 @@ private fun AnadirProducto(datos: Datos, alAnadir: (nombre: String, desdeSugeren
             Row(Modifier.fillMaxWidth().padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 // Al aceptar no se oculta el teclado: se pueden añadir varios productos seguidos.
                 CampoTexto(
-                    campo, "Añadir producto...", Modifier.weight(1f), fondo = Color.White,
+                    campo, "Añadir producto...", Modifier.weight(1f).focusRequester(foco).onFocusChanged { if (it.isFocused) verSugerencias = true }, fondo = Color.White,
                     teclado = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                     alAceptar = { enviar() },
                 )
@@ -154,15 +167,23 @@ private fun AnadirProducto(datos: Datos, alAnadir: (nombre: String, desdeSugeren
                 ) { Icono(Res.drawable.ic_mas, "Añadir producto", Color.White, 18.dp) }
             }
         }
-        val buscado = texto.trim().lowercase()
-        val sugerencias = when {
-            buscado.isNotEmpty() -> datos.productos
-                .filter { it.nombre.lowercase().startsWith(buscado) && it.nombre.lowercase() != buscado }
-                .sortedByDescending { it.vecesUsado }.take(5)
-            verFrecuentes -> datos.frecuentes()
-            else -> emptyList()
+        val sugerencias = if (verSugerencias) datos.sugerencias(lista, texto) else emptyList()
+        if (sugerencias.isNotEmpty()) {
+            // En una sola fila que se desliza, para que la lista siga a la vista con el teclado abierto.
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp).horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                sugerencias.forEach {
+                    Sugerencia(it.nombre) {
+                        alAnadir(it.nombre, true)
+                        campo.clearText()
+                        foco.requestFocus() // El teclado sigue abierto para el siguiente producto.
+                    }
+                }
+            }
         }
-        if (buscado.isEmpty()) {
+        if (texto.isBlank()) {
             Row(
                 Modifier.heightIn(min = 44.dp).clip(CircleShape)
                     .clickable(role = Role.Button) { verFrecuentes = !verFrecuentes }.padding(horizontal = 16.dp),
@@ -174,28 +195,32 @@ private fun AnadirProducto(datos: Datos, alAnadir: (nombre: String, desdeSugeren
                     color = Colores.verde, fontWeight = FontWeight.Bold, fontSize = 12.sp, letterSpacing = 1.sp,
                 )
             }
-        }
-        if (sugerencias.isNotEmpty()) {
-            FlowRow(
-                Modifier.fillMaxWidth().padding(top = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                sugerencias.forEach { producto ->
-                    Text(
-                        producto.nombre,
-                        Modifier.clip(RoundedCornerShape(10.dp)).background(Color.White)
-                            .border(1.dp, Colores.borde, RoundedCornerShape(10.dp))
-                            .clickable(role = Role.Button) { alAnadir(producto.nombre, true); campo.clearText() }
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        fontSize = 14.sp,
-                    )
+            val frecuentes = if (verFrecuentes) datos.frecuentes() else emptyList()
+            if (frecuentes.isNotEmpty()) {
+                FlowRow(
+                    Modifier.fillMaxWidth().padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    frecuentes.forEach { Sugerencia(it.nombre) { alAnadir(it.nombre, true) } }
                 }
+            } else if (verFrecuentes) {
+                Text("Aquí verás los productos que más compras.", color = Colores.textoSuave, fontSize = 14.sp)
             }
-        } else if (verFrecuentes && buscado.isEmpty()) {
-            Text("Aquí verás los productos que más compras.", color = Colores.textoSuave, fontSize = 14.sp)
         }
     }
+}
+
+@Composable
+private fun Sugerencia(nombre: String, alPulsar: () -> Unit) {
+    Text(
+        nombre,
+        Modifier.clip(RoundedCornerShape(10.dp)).background(Color.White)
+            .border(1.dp, Colores.borde, RoundedCornerShape(10.dp))
+            .clickable(role = Role.Button, onClick = alPulsar)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        fontSize = 14.sp, maxLines = 1,
+    )
 }
 
 @Composable

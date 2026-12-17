@@ -85,3 +85,10 @@ Fallos de la web detectados al leer el código. La migración conserva el compor
 - Los nombres pierden las mayúsculas internas: "Coca Cola" pasa a "Coca cola".
 - El gasto del mes no llegaba al saludo de Inicio. En la app ya funciona.
 - Dos hojas de estilo estaban mal enlazadas. En la app no aplica.
+
+## Versión 1.1
+
+- **Sugerencias al escribir.** Salen bajo el campo, no en la barra del teclado: esa barra es del sistema y una app no puede escribir en ella. Al tocar el campo se ofrece lo más usado que no esté pendiente; al escribir, lo que tenga una palabra que empiece así.
+- **Productos repetidos.** Dos nombres son el mismo producto si coinciden sin tildes, sin mayúsculas, sin palabras como "de" o "la" y sin distinguir singular y plural. "Con" y "sin" sí cuentan. Se conserva el nombre más usado.
+- **Aviso de versión nueva** en Android, consultando la última publicada en GitHub. Por eso la app pide permiso de Internet.
+- **Publicación automática** del APK firmado al fusionar con `main`.

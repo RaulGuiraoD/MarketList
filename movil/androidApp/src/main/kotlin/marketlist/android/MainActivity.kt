@@ -7,7 +7,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import marketlist.AlmacenAndroid
+import marketlist.datos.Actualizacion
 import marketlist.datos.Repositorio
 import marketlist.ui.App
 
@@ -22,6 +25,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = claro, navigationBarStyle = claro)
         super.onCreate(savedInstanceState)
         val repositorio = (application as MarketListApp).repositorio
-        setContent { App(repositorio) }
+        val instalada = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+        setContent {
+            val actualizacion by produceState<Actualizacion?>(null) { value = buscarActualizacion(instalada) }
+            App(repositorio, actualizacion)
+        }
     }
 }
