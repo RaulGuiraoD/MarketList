@@ -21,13 +21,14 @@
 
 Para compartirla, envía la [página de instalación](https://raulguiraod.github.io/MarketList/instalar.html), que explica los pasos según el móvil.
 
-Los datos se guardan solo en el dispositivo. No hay cuentas ni servidor.
+Sin cuentas ni contraseñas. Los datos se guardan en el dispositivo y solo salen de él si creas una familia para compartir las listas.
 
 ## Qué hace
 
 - **Orden por zonas del súper.** Asigna cada producto a su zona (Carnicería, Lácteos, Limpieza...) según el nombre, para no volver atrás por los pasillos.
 - **Catálogo que aprende.** Recuerda lo que compras y propone los productos más frecuentes.
 - **Pensada para usarse con una mano.** Lo tachado baja al final de la lista y las cantidades cambian con un toque.
+- **Listas compartidas.** Uno crea una familia y pasa el código; lo que anota cualquiera aparece en los demás móviles. Sin cobertura se sigue anotando y se envía al volver.
 - **Historial.** Consulta compras pasadas o reabre una.
 - **Estadísticas.** Gasto por mes y por tienda, productos más comprados y presupuesto mensual.
 
@@ -41,12 +42,14 @@ MarketList empezó como una web en Django para mi pareja y la acabó usando mi f
 | Android | App nativa, distribuida como APK firmado |
 | iPhone y navegador | Kotlin/Wasm, como web instalable con uso sin conexión |
 | Datos | Documento JSON con versiones, en el propio dispositivo |
+| Listas compartidas | Firebase Realtime Database, por su API REST y avisos en directo (SSE) |
 | Integración continua | GitHub Actions: pruebas, compilación y publicación |
 
 Algunas decisiones:
 
 - **Las reglas están separadas de las pantallas.** Son funciones puras que reciben los datos y devuelven unos nuevos, así que se prueban sin dispositivo.
 - **La migración está comprobada.** Una prueba compara las zonas asignadas a 288 productos con el resultado del código original en Python.
+- **Compartir sin dejar de funcionar sin conexión.** Cada móvil trabaja con su copia y envía solo los campos que cambian, así que dos personas pueden tocar la misma lista a la vez.
 - **Web instalable en el iPhone.** Evita la cuota anual de Apple en un proyecto sin ánimo de lucro.
 
 El razonamiento completo está en el [documento de diseño](docs/diseno-app-movil.md).
@@ -56,6 +59,7 @@ El razonamiento completo está en el [documento de diseño](docs/diseno-app-movi
 | Carpeta | Contenido |
 |---|---|
 | [`movil/`](movil) | **La app actual.** Cómo compilarla, en su [README](movil/README.md) |
+| [`servidor/`](servidor) | Reglas de la base de datos compartida y cómo crearla |
 | [`docs/`](docs) | Diseño y capturas |
 
 La primera versión, en Django, se conserva en la rama [`web-django`](https://github.com/RaulGuiraoD/MarketList/tree/web-django) y ya no se desarrolla.
