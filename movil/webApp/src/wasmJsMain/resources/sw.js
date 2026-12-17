@@ -9,6 +9,11 @@ self.addEventListener('install', (evento) => {
         cache.addAll(ARCHIVOS.map((archivo) => new Request(archivo, { cache: 'reload' })))));
 });
 
+// La versión nueva espera a que se cierre la app o a que se pulse "Actualizar".
+self.addEventListener('message', (evento) => {
+    if (evento.data === 'actualizar') self.skipWaiting();
+});
+
 self.addEventListener('activate', (evento) => {
     evento.waitUntil((async () => {
         // Solo las versiones antiguas de esta app: el dominio puede tener otras webs.

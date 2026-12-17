@@ -3,6 +3,9 @@
     <!-- Internet se usa para saber si hay una versión nueva y, solo si se crea una familia, para compartir las listas. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Para abrir el instalador de Android con la versión nueva que descarga la propia app. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <application
         android:name=".MarketListApp"
         android:allowBackup="true"
@@ -19,5 +22,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Deja que el instalador lea el APK descargado, y nada más. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.actualizacion"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/carpeta_actualizacion" />
+        </provider>
     </application>
 </manifest>

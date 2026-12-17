@@ -12,4 +12,4 @@ App móvil de listas de la compra, migrada desde una web en Django. Diseño y pa
 - La firma (`firma.properties`, `*.jks`) no se sube nunca.
 - Lo que se comparte con la familia va en `datos/Compartir.kt` y `red/`. El perfil no se comparte nunca. Si cambian las hojas, revisar `servidor/reglas.json`.
 
-Estado: 1.2 publicada. Siguiente: zonas sin distinguir tildes.
+Estado: 1.3 (actualizar desde la app) en pull request. Siguiente: zonas sin distinguir tildes.

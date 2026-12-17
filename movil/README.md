@@ -28,7 +28,9 @@ Las versiones de prueba usan la misma base de datos que la app publicada: para p
 
 1. En una rama, sube `versionCode` y `versionName` en `androidApp/build.gradle.kts` y cuenta los cambios en `NOVEDADES.md`.
 2. Abre un pull request hacia `main`. GitHub pasa las pruebas y compila.
-3. Al fusionarlo se publican solos la web y el APK firmado, en Releases. Los móviles Android ven un aviso en Inicio.
+3. Al fusionarlo se publican solos la web y el APK firmado, en Releases. Todos los móviles ven un aviso en Inicio con el botón "Actualizar": en Android cuando el APK está en Releases, unos minutos después de fusionar.
+
+El APK tiene que llamarse `MarketList.apk` y llevar la firma definitiva, o los móviles no podrán instalarlo.
 
 Hacen falta dos secretos en Settings > Secrets and variables > Actions: `FIRMA_BASE64`, el archivo `marketlist.jks` en base64, y `FIRMA_CLAVE`, su clave.
 

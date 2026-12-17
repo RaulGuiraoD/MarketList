@@ -22,7 +22,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -43,6 +42,7 @@ fun PantallaInicio(
     estadoFamilia: EstadoFamilia,
     actualizacion: Actualizacion?,
     cambiar: (Datos.() -> Datos) -> Unit,
+    actualizar: () -> Unit,
     abrirFamilia: () -> Unit,
     abrirLista: (String) -> Unit,
 ) {
@@ -55,7 +55,7 @@ fun PantallaInicio(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (actualizacion != null) item { AvisoActualizacion(actualizacion) }
+        if (actualizacion != null) item { AvisoActualizacion(actualizacion, actualizar) }
         item {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Saludo(datos)
@@ -120,18 +120,29 @@ fun PantallaInicio(
 }
 
 @Composable
-private fun AvisoActualizacion(actualizacion: Actualizacion) {
-    val enlaces = LocalUriHandler.current
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Colores.verdeClaro)
-            .clickable(role = Role.Button) { enlaces.openUri(actualizacion.enlace) }.padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+private fun AvisoActualizacion(actualizacion: Actualizacion, actualizar: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Colores.verdeClaro).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(Modifier.weight(1f)) {
-            Text("Hay una versión nueva (${actualizacion.version})", color = Colores.verde, fontWeight = FontWeight.Bold)
-            Text("Toca para descargarla e instálala encima: no pierdes tus listas.", fontSize = 14.sp)
+        Column {
+            val numero = actualizacion.version?.let { " ($it)" }.orEmpty()
+            Text("Hay una versión nueva$numero", color = Colores.verde, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text("No pierdes tus listas. ${actualizacion.nota}".trim(), fontSize = 14.sp)
         }
-        Icono(Res.drawable.ic_siguiente, null, Colores.verde, 16.dp)
+        if (actualizacion.fase == FaseActualizacion.FALLO) {
+            Text("No se ha podido actualizar. Comprueba la conexión e inténtalo otra vez.", color = Colores.rojo, fontSize = 14.sp)
+        }
+        val enMarcha = actualizacion.fase == FaseActualizacion.EN_MARCHA
+        BotonPrincipal(
+            when {
+                !enMarcha -> "Actualizar"
+                actualizacion.porcentaje > 0 -> "Descargando ${actualizacion.porcentaje} %"
+                else -> "Un momento..."
+            },
+            actualizar,
+            activo = !enMarcha,
+        )
     }
 }
 

@@ -105,3 +105,15 @@ La familia quería anotar en la misma lista desde varios móviles.
 - **El código es la llave.** 12 caracteres al azar de un alfabeto sin letras que se confundan (unos 59 bits). Si se escapa, se cambia desde la app y el anterior deja de valer.
 - **El perfil no se comparte:** nombre, foto y presupuesto son de cada uno.
 - **`VERSION_ACTUAL` pasa a 4:** cada producto de una lista guarda su `orden`, para verse igual en todos los móviles.
+
+## Versión 1.3: actualizar desde la app
+
+Actualizar a mano confundía: era fácil instalar un APK antiguo de la carpeta Descargas o no saber qué versión se tenía.
+
+- **Un aviso en Inicio con el botón "Actualizar"**, no una ventana que interrumpa la compra. Se mira al volver a la app, como mucho cada 10 minutos.
+- **Android:** la app descarga el APK de la última versión de GitHub a su carpeta privada y comprueba el tamaño, que sea MarketList y la versión anunciada. Después abre el instalador del sistema, que comprueba la firma y pide confirmación.
+- **Se descartó la instalación silenciosa.** Cierra la app sin avisar ni volver a abrirla; el instalador del sistema ofrece "Abrir" al terminar y gestiona él mismo el permiso de la primera vez.
+- **Android 11 cierra la app al cambiar ese permiso.** No afecta: el instalador continúa al volver, y si se cancela, la descarga se aprovecha la próxima vez.
+- **iPhone y web:** la versión nueva se descarga de fondo y espera. El botón la activa y recarga la app. Sin pulsarlo, se sigue usando al cerrar y abrir, como antes.
+- **La versión de prueba no se actualiza sola,** porque tiene otro identificador.
+- **El número de versión** sale al final del perfil. Se escribe una sola vez, en `androidApp/build.gradle.kts`.

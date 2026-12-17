@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import marketlist.datos.*
@@ -36,7 +37,13 @@ private val nombresDeSexo = mapOf(
 )
 
 @Composable
-fun PantallaPerfil(perfil: Perfil, alGuardar: (Perfil) -> Unit, avisar: (String) -> Unit, abrirFamilia: () -> Unit) {
+fun PantallaPerfil(
+    perfil: Perfil,
+    version: String,
+    alGuardar: (Perfil) -> Unit,
+    avisar: (String) -> Unit,
+    abrirFamilia: () -> Unit,
+) {
     val nombre = rememberTextFieldState(perfil.nombre)
     val apellidos = rememberTextFieldState(perfil.apellidos)
     val presupuesto = rememberTextFieldState(
@@ -111,6 +118,7 @@ fun PantallaPerfil(perfil: Perfil, alGuardar: (Perfil) -> Unit, avisar: (String)
             },
             activo = importe != null,
         )
+        Text("MarketList $version", Modifier.fillMaxWidth(), color = Colores.textoSuave, fontSize = 13.sp, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
     }
 }
