@@ -1,6 +1,6 @@
 # MarketList móvil
 
-App de listas de la compra en Kotlin con Compose Multiplatform. Un solo código para Android (APK) y para iPhone (web instalable). Los datos se guardan en el propio móvil.
+App de listas de la compra en Kotlin con Compose Multiplatform. Un solo código para Android (APK) y para iPhone (web instalable). Los datos se guardan en el propio móvil y, si se crea una familia, se comparten a través de Firebase (ver [`servidor/`](../servidor)).
 
 | Carpeta | Contenido |
 |---|---|
@@ -19,6 +19,8 @@ Desde la terminal, dentro de `movil` (en Windows, `.\gradlew.bat` en lugar de `.
 ./gradlew :androidApp:assembleDebug            # APK
 ./gradlew :webApp:wasmJsBrowserDevelopmentRun  # versión web en el navegador
 ```
+
+Las versiones de prueba usan la misma base de datos que la app publicada: para probar, crea una familia nueva y no uses el código de la tuya.
 
 `androidApp:assembleDebug` genera "MarketList prueba", que se instala junto a la definitiva sin tocar sus datos.
 
