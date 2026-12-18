@@ -117,3 +117,9 @@ Actualizar a mano confundía: era fácil instalar un APK antiguo de la carpeta D
 - **iPhone y web:** la versión nueva se descarga de fondo y espera. El botón la activa y recarga la app. Sin pulsarlo, se sigue usando al cerrar y abrir, como antes.
 - **La versión de prueba no se actualiza sola,** porque tiene otro identificador.
 - **El número de versión** sale al final del perfil. Se escribe una sola vez, en `androidApp/build.gradle.kts`.
+
+## Pantalla en blanco en iOS 27.2
+
+Con iOS 27.2 la web cargaba el logo y se quedaba en blanco, sin ningún error. Es un fallo de Safari (WebKit 329421, Compose CMP-10986) que afecta a las apps web hechas con Compose, también en Chrome, porque en el iPhone todos los navegadores usan el motor de Safari.
+
+Al compilar, `webApp/build.gradle.kts` cambia la forma en que se llama a la librería que dibuja la pantalla. Si una versión nueva de Compose cambia esas llamadas, la compilación falla en vez de publicar una web en blanco.
