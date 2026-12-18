@@ -4,9 +4,15 @@ const VERSION = '__VERSION__';
 const ARCHIVOS = ['__ARCHIVOS__'];
 const CACHE = 'marketlist-' + VERSION;
 
+// Versión publicada que se ve en blanco en iOS 27.2. Allí no se puede pulsar "Actualizar", así que se sustituye sola.
+const EN_BLANCO = 'marketlist-026b5c402128';
+
 self.addEventListener('install', (evento) => {
-    evento.waitUntil(caches.open(CACHE).then((cache) =>
-        cache.addAll(ARCHIVOS.map((archivo) => new Request(archivo, { cache: 'reload' })))));
+    evento.waitUntil((async () => {
+        const cache = await caches.open(CACHE);
+        await cache.addAll(ARCHIVOS.map((archivo) => new Request(archivo, { cache: 'reload' })));
+        if (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && await caches.has(EN_BLANCO)) self.skipWaiting();
+    })());
 });
 
 // La versión nueva espera a que se cierre la app o a que se pulse "Actualizar".
