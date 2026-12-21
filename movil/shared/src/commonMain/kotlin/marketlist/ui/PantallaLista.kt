@@ -49,18 +49,22 @@ import marketlist.datos.*
 import marketlist.recursos.*
 import org.jetbrains.compose.resources.DrawableResource
 
+/** Pasos para cerrar una lista. El aviso solo sale si queda algo sin tachar. */
+private enum class Cierre { AVISO, IMPORTE, IMPORTE_Y_LISTA_NUEVA }
+
 @Composable
 fun PantallaLista(
     datos: Datos,
     lista: ListaCompra,
     cambiar: (Datos.() -> Datos) -> Unit,
-    alFinalizar: () -> Unit,
+    alFinalizar: (aviso: String) -> Unit,
     avisar: (String) -> Unit,
 ) {
     var orden by rememberSaveable { mutableStateOf(Orden.RECIENTES) }
-    var finalizando by rememberSaveable { mutableStateOf(false) }
+    var cierre by rememberSaveable { mutableStateOf<Cierre?>(null) }
     val filas = datos.filas(lista, orden)
     val abierta = !lista.finalizada
+    val pendientes = datos.pendientes(lista)
 
     Column(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -118,20 +122,34 @@ fun PantallaLista(
         }
         if (abierta && filas.isNotEmpty()) {
             BotonPrincipal(
-                "Finalizar compra", { finalizando = true },
+                "Finalizar compra", { cierre = if (pendientes.isEmpty()) Cierre.IMPORTE else Cierre.AVISO },
                 Modifier.padding(horizontal = 16.dp, vertical = 10.dp), Colores.oscuro,
             )
         }
     }
 
-    if (finalizando) {
-        DialogoFinalizar(
+    val paso = cierre
+    when {
+        paso == null -> {}
+        // Con el aviso abierto, la familia puede tachar lo que faltaba: entonces se pasa al importe.
+        paso == Cierre.AVISO && pendientes.isNotEmpty() -> DialogoPendientes(
+            pendientes.map { it.producto.nombre },
+            alPasar = { cierre = Cierre.IMPORTE_Y_LISTA_NUEVA },
+            alCerrarLista = { cierre = Cierre.IMPORTE },
+            alCerrar = { cierre = null },
+        )
+        else -> DialogoFinalizar(
             alConfirmar = { total ->
-                finalizando = false
-                cambiar { finalizarLista(lista.id, total, ahora()) }
-                alFinalizar()
+                cierre = null
+                if (paso == Cierre.IMPORTE_Y_LISTA_NUEVA && pendientes.isNotEmpty()) {
+                    cambiar { finalizarPasandoPendientes(lista.id, nuevoId(), total, ahora(), ::nuevoId) }
+                    alFinalizar("Compra finalizada. Lo que faltaba está en una lista nueva")
+                } else {
+                    cambiar { finalizarLista(lista.id, total, ahora()) }
+                    alFinalizar("Compra finalizada")
+                }
             },
-            alCerrar = { finalizando = false },
+            alCerrar = { cierre = null },
         )
     }
 }
@@ -340,6 +358,20 @@ private fun CompraFinalizada(lista: ListaCompra) {
         Icono(Res.drawable.ic_hecho, null, Colores.verde, 26.dp)
         Text("COMPRA FINALIZADA", color = Colores.verde, fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 1.sp)
         Text("Total ticket: ${if (lista.totalCentimos > 0) euros(lista.totalCentimos) else "No registrado"}", fontSize = 14.sp)
+    }
+}
+
+@Composable
+private fun DialogoPendientes(nombres: List<String>, alPasar: () -> Unit, alCerrarLista: () -> Unit, alCerrar: () -> Unit) {
+    Dialogo("Faltan productos por tachar", alCerrar) {
+        Text(
+            "${if (nombres.size == 1) "Te queda 1" else "Te quedan ${nombres.size}"}: ${enumerar(nombres)}.",
+            Modifier.fillMaxWidth(), color = Colores.textoSuave, textAlign = TextAlign.Center,
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            BotonPrincipal("Pasarlos a una lista nueva", alPasar)
+            BotonSuave("Cerrar definitivamente", alCerrarLista)
+        }
     }
 }
 

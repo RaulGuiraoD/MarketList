@@ -49,6 +49,7 @@ class CompartirTest {
             { anadirProducto("l1", "Queso", id) }, { alternarComprado("l1", item("Leche").id) }, { borrarTienda("t1") },
             { reabrirLista("l2") }, { finalizarLista("l1", 900, 40) }, { borrarProductos(setOf(productos.first().id)) },
             { quitarItem("l1", item("Pan").id) }, { editarTienda("t2", "Dia", "#222222") },
+            { finalizarPasandoPendientes("l1", "l9", 900, 40, id) },
         )
         cambios.forEachIndexed { i, cambio ->
             val nuevos = base.cambio()

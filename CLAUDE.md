@@ -78,7 +78,7 @@ La compilación web tarda varios minutos y pide bastante memoria.
 
 ## Estado
 
-Versión 1.3 publicada: listas por zonas del súper, sugerencias, familia compartida con código, historial, estadísticas y presupuesto, actualización desde la app.
+Versión 1.3.1: listas por zonas del súper, sugerencias, lista nueva con lo que quedó sin tachar, familia compartida con código, historial, estadísticas y presupuesto, actualización desde la app.
 
 Ideas pendientes, sin orden ni compromiso (pregunta a Raúl antes de empezar una):
 - Zonas sin distinguir tildes ("Champú" y "Atún" caen en General) y poder cambiar la zona de un producto a mano.

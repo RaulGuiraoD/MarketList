@@ -66,6 +66,7 @@ Algunas decisiones:
 
 | Versión | Novedades |
 |---|---|
+| **1.3.1** | Al cerrar una compra, lo que quedó sin tachar puede pasar a una lista nueva |
 | **1.3** | Actualización desde la propia app, en Android y iPhone |
 | **1.2** | Listas compartidas con un código de familia |
 | **1.1** | Sugerencias al escribir, productos repetidos unificados, aviso de versión nueva y publicación automática |

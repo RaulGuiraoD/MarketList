@@ -118,6 +118,15 @@ Actualizar a mano confundía: era fácil instalar un APK antiguo de la carpeta D
 - **La versión de prueba no se actualiza sola,** porque tiene otro identificador.
 - **El número de versión** sale al final del perfil. Se escribe una sola vez, en `androidApp/build.gradle.kts`.
 
+## Versión 1.3.1: lo que queda sin tachar
+
+Al cerrar una compra, todo contaba como comprado aunque faltara algo, y había que volver a apuntarlo.
+
+- **Un aviso antes de pedir el importe,** solo si queda algo sin tachar: pasarlo a una lista nueva o cerrar como siempre. Hasta confirmar el importe no cambia nada.
+- **La lista nueva** es de la misma tienda, con los mismos productos y cantidades, sin tachar.
+- **Lo que pasa sale de la compra cerrada.** Se descartó dejarlo en las dos: saldría como comprado en el historial y contaría dos veces en las estadísticas. Si no se había tachado nada, la compra queda con su importe y sin productos.
+- **No cambia el formato de los datos** ni las reglas de Firebase: es una lista como las demás.
+
 ## Pantalla en blanco en iOS 27.2
 
 Con iOS 27.2 la web cargaba el logo y se quedaba en blanco, sin ningún error. Es un fallo de Safari (WebKit 329421, Compose CMP-10986) que afecta a las apps web hechas con Compose, también en Chrome, porque en el iPhone todos los navegadores usan el motor de Safari.
