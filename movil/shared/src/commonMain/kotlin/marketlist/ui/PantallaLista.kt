@@ -128,9 +128,11 @@ fun PantallaLista(
         }
     }
 
-    when (val paso = cierre) {
-        null -> {}
-        Cierre.AVISO -> DialogoPendientes(
+    val paso = cierre
+    when {
+        paso == null -> {}
+        // Con el aviso abierto, la familia puede tachar lo que faltaba: entonces se pasa al importe.
+        paso == Cierre.AVISO && pendientes.isNotEmpty() -> DialogoPendientes(
             pendientes.map { it.producto.nombre },
             alPasar = { cierre = Cierre.IMPORTE_Y_LISTA_NUEVA },
             alCerrarLista = { cierre = Cierre.IMPORTE },
