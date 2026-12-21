@@ -115,6 +115,28 @@ fun Datos.finalizarLista(listaId: String, totalCentimos: Long, ahora: Long): Dat
     return if (lista.finalizada) cerrada else cerrada.sumarUsos(lista, signo = 1)
 }
 
+/**
+ * Finaliza la compra y pasa lo que quedó sin tachar a una lista nueva de la misma tienda, con sus cantidades.
+ * Lo que pasa sale de la compra cerrada: no se ha comprado y no debe contar en las estadísticas.
+ */
+fun Datos.finalizarPasandoPendientes(
+    listaId: String,
+    nuevaListaId: String,
+    totalCentimos: Long,
+    ahora: Long,
+    nuevoId: () -> String,
+): Datos {
+    val lista = lista(listaId) ?: return this
+    val pendientes = pendientes(lista).map { it.item }
+    if (lista.finalizada || pendientes.isEmpty()) return finalizarLista(listaId, totalCentimos, ahora)
+    return crearLista(nuevaListaId, lista.tiendaId, ahora)
+        .conLista(nuevaListaId) {
+            it.copy(items = pendientes.mapIndexed { i, item -> ItemLista(nuevoId(), item.productoId, item.cantidad, orden = i) })
+        }
+        .conLista(listaId) { it.copy(items = it.items - pendientes.toSet()) }
+        .finalizarLista(listaId, totalCentimos, ahora)
+}
+
 /** Vuelve a abrir una compra: quita el importe y resta los usos que sumó al finalizarla. */
 fun Datos.reabrirLista(listaId: String): Datos {
     val lista = lista(listaId) ?: return this
@@ -198,6 +220,10 @@ fun Datos.filas(lista: ListaCompra, orden: Orden): List<Fila> {
     }
     return filas.sortedWith(comparador)
 }
+
+/** Lo que queda sin tachar, en el orden en que se añadió. */
+fun Datos.pendientes(lista: ListaCompra): List<Fila> =
+    filas(lista, Orden.RECIENTES).filterNot { it.item.comprado }.asReversed()
 
 fun Datos.frecuentes(): List<Producto> =
     productos.sortedByDescending { it.vecesUsado }.take(MAX_FRECUENTES)

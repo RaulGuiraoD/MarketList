@@ -146,7 +146,7 @@ fun App(
                         } else {
                             PantallaLista(
                                 datos, abierta, repositorio::cambiar,
-                                alFinalizar = { navegacion.popBackStack(RutaInicio, inclusive = false); avisar("Compra finalizada") },
+                                alFinalizar = { navegacion.popBackStack(RutaInicio, inclusive = false); avisar(it) },
                                 avisar = ::avisar,
                             )
                         }

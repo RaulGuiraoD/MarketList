@@ -56,4 +56,11 @@ fun numeroDeMes(momento: Long, zona: TimeZone = TimeZone.currentSystemDefault())
 
 fun nombreDeMes(numero: Int): String = mesesLargos[numero % 12]
 fun mesYAno(numero: Int): String = "${nombreDeMes(numero)} ${numero / 12}"
+
+/** "Leche, Pan y Huevos". Si hay muchos, "Leche, Pan, Huevos y 4 más". */
+fun enumerar(nombres: List<String>, maximo: Int = 5): String {
+    val partes = if (nombres.size <= maximo) nombres else nombres.take(maximo - 1) + "${nombres.size - maximo + 1} más"
+    return if (partes.size < 2) partes.joinToString() else "${partes.dropLast(1).joinToString()} y ${partes.last()}"
+}
+
 fun veces(cantidad: Int, singular: String, plural: String): String = "$cantidad ${if (cantidad == 1) singular else plural}"

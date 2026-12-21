@@ -106,6 +106,40 @@ class OperacionesTest {
         assertEquals(listOf("Leche"), queda.nombres(Orden.RECIENTES))
     }
 
+    private val aMedias = base.anadirProducto("l1", "Leche", id, 2).anadirProducto("l1", "Pan", id).anadirProducto("l1", "Huevos", id, 3)
+        .let { it.alternarComprado("l1", it.itemDe("Pan").id) }
+
+    @Test
+    fun losPendientesSonLosQueNoEstanTachados() {
+        assertEquals(listOf("Leche", "Huevos"), aMedias.pendientes(aMedias.lista("l1")!!).map { it.producto.nombre })
+    }
+
+    @Test
+    fun loQueFaltaPasaAUnaListaNuevaDeLaMismaTienda() {
+        val datos = aMedias.finalizarPasandoPendientes("l1", "l9", 1250, ahora = 2_000, nuevoId = id)
+        val nueva = datos.listasAbiertas().single()
+        assertEquals(listOf("l9", "t1"), listOf(nueva.id, nueva.tiendaId))
+        assertEquals(2_000, nueva.creadaEn)
+        assertEquals(
+            listOf(Triple("Leche", 2, false), Triple("Huevos", 3, false)),
+            nueva.items.sortedBy { it.orden }.map { Triple(datos.producto(it.productoId)!!.nombre, it.cantidad, it.comprado) },
+        )
+        // La compra cerrada se queda solo con lo comprado, y solo eso cuenta en las estadísticas.
+        val cerrada = datos.historial().single()
+        assertEquals(1250, cerrada.totalCentimos)
+        assertEquals(listOf("Pan"), datos.nombres(Orden.RECIENTES))
+        assertEquals(mapOf("Leche" to 0, "Pan" to 1, "Huevos" to 0), datos.productos.associate { it.nombre to it.vecesUsado })
+    }
+
+    @Test
+    fun sinPendientesOYaCerradaNoSeCreaOtraLista() {
+        val tachada = base.anadirProducto("l1", "Pan", id).let { it.alternarComprado("l1", it.itemDe("Pan").id) }
+        val cerrada = tachada.finalizarLista("l1", 500, 2_000)
+        assertEquals(cerrada, tachada.finalizarPasandoPendientes("l1", "l9", 500, 2_000, id))
+        assertEquals(cerrada, cerrada.finalizarPasandoPendientes("l1", "l9", 500, 3_000, id))
+        assertEquals(base, base.finalizarPasandoPendientes("otra", "l9", 500, 2_000, id))
+    }
+
     @Test
     fun reabrirRestaLosUsosYElImporte() {
         val abierta = base.anadirProducto("l1", "Pan", id, 3).finalizarLista("l1", 1250, 2_000).reabrirLista("l1")
