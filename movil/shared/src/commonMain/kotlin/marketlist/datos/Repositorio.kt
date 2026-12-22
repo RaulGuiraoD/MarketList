@@ -73,7 +73,7 @@ class Repositorio(private val almacen: Almacen) {
         return Datos()
     }
 
-    /** Convierte los datos de versiones anteriores. De la 1 a la 2 solo había campos nuevos con valor por defecto. */
+    /** Convierte los datos de versiones anteriores. De la 1 a la 2 y de la 4 a la 5 solo hay campos nuevos con valor por defecto. */
     private fun actualizar(leidos: Datos): Datos {
         val sinRepetidos = if (leidos.version < 3) leidos.unirDuplicados() else leidos
         val conOrden = if (leidos.version >= 4) sinRepetidos else sinRepetidos.copy(

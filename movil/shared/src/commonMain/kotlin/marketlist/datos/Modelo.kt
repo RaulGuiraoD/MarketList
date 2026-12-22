@@ -23,8 +23,9 @@ data class Datos(
          * 2: el perfil guarda también el sexo y la foto.
          * 3: el catálogo no tiene el mismo producto escrito de varias formas.
          * 4: listas compartidas; los productos de una lista guardan su orden.
+         * 5: tipos de tienda, secciones corregidas a mano y hora de tachado. La zona deja de guardarse: se calcula.
          */
-        const val VERSION_ACTUAL = 4
+        const val VERSION_ACTUAL = 5
     }
 }
 
@@ -47,6 +48,7 @@ data class Tienda(
     val nombre: String,
     /** Color en formato #rrggbb. */
     val color: String,
+    val tipo: TipoTienda = TipoTienda.SUPER,
 )
 
 /** Producto del catálogo. Se crea solo la primera vez que se añade a una lista. */
@@ -54,8 +56,9 @@ data class Tienda(
 data class Producto(
     val id: String,
     val nombre: String,
-    val zona: String = ZONA_GENERAL,
     val vecesUsado: Int = 0,
+    /** Solo las zonas corregidas a mano, para cada tipo de tienda. El resto se calcula: ver [zonaEn]. */
+    val zonas: Map<TipoTienda, String> = emptyMap(),
 )
 
 @Serializable
@@ -76,6 +79,8 @@ data class ItemLista(
     val productoId: String,
     val cantidad: Int = 1,
     val comprado: Boolean = false,
+    /** Cuándo se tachó. null si no está tachado o si la lista se cerró sin tacharlo. */
+    val compradoEn: Long? = null,
     /** Posición en la que se añadió a la lista. */
     val orden: Int = 0,
 )

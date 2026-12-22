@@ -25,17 +25,17 @@ fun leerImporte(texto: String): Long? {
 // --- Tiendas ---
 
 /** Si ya hay una tienda con ese nombre, no crea otra. */
-fun Datos.anadirTienda(id: String, nombre: String, color: String): Datos {
+fun Datos.anadirTienda(id: String, nombre: String, color: String, tipo: TipoTienda = TipoTienda.SUPER): Datos {
     val limpio = normalizarNombre(nombre)
     if (limpio.isEmpty() || tiendas.any { it.nombre == limpio }) return this
-    return copy(tiendas = tiendas + Tienda(id, limpio, color))
+    return copy(tiendas = tiendas + Tienda(id, limpio, color, tipo))
 }
 
 /** No hace nada si el nombre queda vacío o ya lo tiene otra tienda. */
-fun Datos.editarTienda(id: String, nombre: String, color: String): Datos {
+fun Datos.editarTienda(id: String, nombre: String, color: String, tipo: TipoTienda): Datos {
     val limpio = normalizarNombre(nombre)
     if (limpio.isEmpty() || tiendas.any { it.nombre == limpio && it.id != id }) return this
-    return copy(tiendas = tiendas.map { if (it.id == id) it.copy(nombre = limpio, color = color) else it })
+    return copy(tiendas = tiendas.map { if (it.id == id) it.copy(nombre = limpio, color = color, tipo = tipo) else it })
 }
 
 /** Borra también todas sus listas, abiertas y finalizadas. */
@@ -63,7 +63,7 @@ fun Datos.unirDuplicados(): Datos {
         val elegido = grupo.maxBy { it.vecesUsado }
         elegido.copy(
             vecesUsado = grupo.sumOf { it.vecesUsado },
-            zona = if (elegido.zona != ZONA_GENERAL) elegido.zona else grupo.firstOrNull { it.zona != ZONA_GENERAL }?.zona ?: ZONA_GENERAL,
+            zonas = grupo.fold(emptyMap<TipoTienda, String>()) { zonas, producto -> zonas + producto.zonas } + elegido.zonas,
         )
     }
     val nuevoId = grupos.flatMap { grupo -> grupo.map { it.id to grupo.maxBy { p -> p.vecesUsado }.id } }.toMap()
@@ -73,7 +73,12 @@ fun Datos.unirDuplicados(): Datos {
             val items = lista.items.map { it.copy(productoId = nuevoId[it.productoId] ?: it.productoId) }
             lista.copy(
                 items = items.groupBy { it.productoId }.values.map { mismos ->
-                    mismos.first().copy(cantidad = mismos.sumOf { it.cantidad }, comprado = mismos.all { it.comprado })
+                    val comprado = mismos.all { it.comprado }
+                    mismos.first().copy(
+                        cantidad = mismos.sumOf { it.cantidad },
+                        comprado = comprado,
+                        compradoEn = if (comprado) mismos.mapNotNull { it.compradoEn }.maxOrNull() else null,
+                    )
                 },
             )
         },
@@ -85,6 +90,20 @@ fun Datos.borrarProductos(ids: Set<String>): Datos = copy(
     productos = productos.filterNot { it.id in ids },
     listas = listas.map { lista -> lista.copy(items = lista.items.filterNot { it.productoId in ids }) },
 )
+
+/** Corrige la zona de un producto en un tipo de tienda. Si es la que ya le toca por su nombre, quita la corrección. */
+fun Datos.cambiarZona(productoId: String, tipo: TipoTienda, zona: String): Datos {
+    if (zona !in tipo.zonas) return this
+    return copy(
+        productos = productos.map {
+            when {
+                it.id != productoId -> it
+                zona == zonaDe(it.nombre, tipo) -> it.copy(zonas = it.zonas - tipo)
+                else -> it.copy(zonas = it.zonas + (tipo to zona))
+            }
+        },
+    )
+}
 
 // --- Listas ---
 
@@ -171,14 +190,8 @@ fun Datos.anadirProducto(
     if (limpio.isEmpty() || lista == null || lista.finalizada) return this
 
     val existente = productoLlamado(limpio)
-    val producto = when {
-        existente == null -> Producto(nuevoId(), limpio, zonaDe(limpio))
-        existente.zona == ZONA_GENERAL -> existente.copy(zona = zonaDe(existente.nombre))
-        else -> existente
-    }
-    val catalogo =
-        if (existente == null) productos + producto
-        else productos.map { if (it.id == producto.id) producto else it }
+    val producto = existente ?: Producto(nuevoId(), limpio)
+    val catalogo = if (existente == null) productos + producto else productos
 
     return copy(productos = catalogo).conLista(listaId) {
         if (it.items.any { item -> item.productoId == producto.id }) {
@@ -198,24 +211,28 @@ fun Datos.anadirProducto(
 fun Datos.cambiarCantidad(listaId: String, itemId: String, diferencia: Int): Datos =
     conItem(listaId, itemId) { it.copy(cantidad = (it.cantidad + diferencia).coerceAtLeast(1)) }
 
-fun Datos.alternarComprado(listaId: String, itemId: String): Datos =
-    conItem(listaId, itemId) { it.copy(comprado = !it.comprado) }
+fun Datos.alternarComprado(listaId: String, itemId: String, ahora: Long): Datos =
+    conItem(listaId, itemId) { it.copy(comprado = !it.comprado, compradoEn = if (it.comprado) null else ahora) }
 
 fun Datos.quitarItem(listaId: String, itemId: String): Datos =
     conLista(listaId) { it.copy(items = it.items.filterNot { item -> item.id == itemId }) }
 
 // --- Consultas para las pantallas ---
 
-data class Fila(val item: ItemLista, val producto: Producto)
+/** [zona] es la que tiene el producto en la tienda de la lista. */
+data class Fila(val item: ItemLista, val producto: Producto, val zona: String)
+
+fun Datos.tipoDe(lista: ListaCompra): TipoTienda = tienda(lista.tiendaId)?.tipo ?: TipoTienda.SUPER
 
 /** Filas de una lista ya ordenadas. Los comprados van siempre al final. */
 fun Datos.filas(lista: ListaCompra, orden: Orden): List<Fila> {
     val porId = productos.associateBy { it.id }
+    val tipo = tipoDe(lista)
     // Los items se guardan en el orden en que se añaden: al revés, los recientes van primero.
-    val filas = lista.items.asReversed().mapNotNull { item -> porId[item.productoId]?.let { Fila(item, it) } }
+    val filas = lista.items.asReversed().mapNotNull { item -> porId[item.productoId]?.let { Fila(item, it, it.zonaEn(tipo)) } }
     val comparador = when (orden) {
         Orden.RECIENTES -> compareBy<Fila> { it.item.comprado }
-        Orden.ZONAS -> compareBy<Fila>({ it.item.comprado }, { it.producto.zona }, { it.producto.nombre })
+        Orden.ZONAS -> compareBy<Fila>({ it.item.comprado }, { it.zona }, { it.producto.nombre })
         Orden.CANTIDAD -> compareBy<Fila>({ it.item.comprado }, { -it.item.cantidad }, { it.producto.nombre })
     }
     return filas.sortedWith(comparador)

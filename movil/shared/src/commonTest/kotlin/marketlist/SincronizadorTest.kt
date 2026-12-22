@@ -84,7 +84,7 @@ private class Casa(firebase: FirebaseFalso, semilla: Int) {
     val codigo get() = datos.familia!!.codigo
     val estado get() = sincronizador.estado.value
     fun anadir(nombre: String) = repositorio.cambiar { anadirProducto("l1", nombre, id) }
-    fun tachar(nombre: String) = repositorio.cambiar { alternarComprado("l1", item(nombre).id) }
+    fun tachar(nombre: String) = repositorio.cambiar { alternarComprado("l1", item(nombre).id, 7) }
     fun item(nombre: String) = datos.lista("l1")!!.items.first { datos.producto(it.productoId)?.nombre == nombre }
     fun productos() = datos.lista("l1")?.let { l -> datos.filas(l, Orden.RECIENTES).map { it.producto.nombre } }
 }

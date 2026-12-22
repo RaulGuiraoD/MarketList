@@ -63,7 +63,7 @@ fun PantallaEstadisticas(datos: Datos) {
                     if (productos.isEmpty()) AvisoVacio(Res.drawable.ic_grafica, "No hay datos de productos")
                     productos.forEachIndexed { i, producto ->
                         if (i > 0) HorizontalDivider(color = Colores.borde)
-                        FilaDato(producto.nombre, producto.zona, veces(producto.vecesUsado, "uso", "usos"))
+                        FilaDato(producto.nombre, producto.zonaEn(TipoTienda.SUPER), veces(producto.vecesUsado, "uso", "usos"))
                     }
                 }
             }

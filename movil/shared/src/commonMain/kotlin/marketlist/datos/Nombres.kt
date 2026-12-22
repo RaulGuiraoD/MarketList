@@ -5,7 +5,7 @@ package marketlist.datos
  */
 
 /** Palabras que no cambian el producto. "Con" y "sin" sí lo cambian: "leche sin lactosa". */
-private val palabrasVacias = setOf("de", "del", "la", "el", "los", "las", "al", "un", "una")
+internal val palabrasVacias = setOf("de", "del", "la", "el", "los", "las", "al", "un", "una")
 
 /** Dos nombres con la misma clave son el mismo producto. */
 fun claveProducto(nombre: String): String {
@@ -18,7 +18,7 @@ internal fun palabras(texto: String): List<String> =
     sinTildes(texto).split(Regex("[^\\p{L}\\p{N}~]+")).filter { it.isNotEmpty() }
 
 /** Iguala singular y plural: "tomate" y "tomates", "limón" y "limones". Las palabras cortas no se tocan. */
-private fun raiz(palabra: String): String =
+internal fun raiz(palabra: String): String =
     if (palabra.length <= 3 || palabra.any { it.isDigit() }) palabra else palabra.removeSuffix("s").removeSuffix("e")
 
 /** Quita las tildes. La eñe se conserva como letra propia, ordenada justo después de la n. */

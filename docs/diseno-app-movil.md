@@ -127,6 +127,19 @@ Al cerrar una compra, todo contaba como comprado aunque faltara algo, y había q
 - **Lo que pasa sale de la compra cerrada.** Se descartó dejarlo en las dos: saldría como comprado en el historial y contaría dos veces en las estadísticas. Si no se había tachado nada, la compra queda con su importe y sin productos.
 - **No cambia el formato de los datos** ni las reglas de Firebase: es una lista como las demás.
 
+## Versión 1.4: cualquier tienda y zonas que aciertan
+
+Las zonas venían de la web: buscaban trozos de palabra pensando solo en un súper. "Camiseta" caía en Frutería por "seta" y "Pantalón" en Panadería por "pan".
+
+- **Tipos de tienda.** Cada tipo tiene sus zonas y su diccionario. Las tiendas que ya existían son súper.
+- **La zona depende de la tienda,** así que ya no se guarda en el producto: se calcula. Cada mejora del diccionario sirve también para lo que ya estaba en el catálogo.
+- **Se comparan palabras enteras,** sin tildes y en singular o plural. Gana la coincidencia con más palabras ("tomate frito") y después la que va delante ("zumo de naranja" es un zumo). Hay palabras que mandan siempre ("congelado", "bebé") y otras que solo cuentan si no hay nada mejor ("lata").
+- **En un súper se reconoce también lo de otras tiendas:** ropa, hogar y botiquín.
+- **Las correcciones a mano** se guardan por producto y tipo de tienda, y se comparten con la familia.
+- **La hora de tachado** se guarda para que una versión futura aprenda el recorrido. Lo que se cierra sin tachar no tiene hora: no se sabe si se compró.
+- **`VERSION_ACTUAL` pasa a 5.** Se sigue enviando la zona del súper para los móviles con la 1.3, que la leen. Ellos no ven los tipos ni borran lo que no conocen. Las reglas de Firebase no cambian.
+- **Se retiró la prueba contra el código de Django,** porque fijaba también sus errores. La nueva usa productos escritos como los escribe la gente.
+
 ## Pantalla en blanco en iOS 27.2
 
 Con iOS 27.2 la web cargaba el logo y se quedaba en blanco, sin ningún error. Es un fallo de Safari (WebKit 329421, Compose CMP-10986) que afecta a las apps web hechas con Compose, también en Chrome, porque en el iPhone todos los navegadores usan el motor de Safari.

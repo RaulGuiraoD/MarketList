@@ -41,10 +41,11 @@ class NombresTest {
     }
 
     @Test
-    fun ningunProductoDeLaWebSeConfundeConOtroDeOtraZona() {
-        // "Atún" está en General y "Atun" en Despensa porque las zonas aún distinguen tildes: son el mismo producto.
-        zonasDeLaWeb.filter { it.second != ZONA_GENERAL }.groupBy { claveProducto(it.first) }.values.forEach { grupo ->
-            assertEquals(1, grupo.map { it.second }.distinct().size, "$grupo")
+    fun ningunProductoSeConfundeConOtroDeOtraZona() {
+        productosDePrueba.values.forEach { productos ->
+            productos.entries.groupBy { claveProducto(it.key) }.values.forEach { grupo ->
+                assertEquals(1, grupo.map { it.value }.distinct().size, "$grupo")
+            }
         }
     }
 
@@ -58,14 +59,14 @@ class NombresTest {
     @Test
     fun unirDuplicadosConservaCantidadesYUsos() {
         val datos = base.copy(
-            productos = listOf(Producto("a", "Tomate", vecesUsado = 2), Producto("b", "Tomates", "Frutas y Verduras", 2), Producto("c", "Pan", vecesUsado = 1)),
+            productos = listOf(Producto("a", "Tomate", vecesUsado = 2), Producto("b", "Tomates", 2, mapOf(TipoTienda.SUPER to "Congelados")), Producto("c", "Pan", vecesUsado = 1)),
             listas = listOf(
                 base.listas.single().copy(
                     items = listOf(ItemLista("1", "a", 1, comprado = true), ItemLista("2", "c", 1), ItemLista("3", "b", 3)),
                 ),
             ),
         ).unirDuplicados()
-        assertEquals(listOf(Producto("a", "Tomate", "Frutas y Verduras", 4), Producto("c", "Pan", vecesUsado = 1)), datos.productos)
+        assertEquals(listOf(Producto("a", "Tomate", 4, mapOf(TipoTienda.SUPER to "Congelados")), Producto("c", "Pan", vecesUsado = 1)), datos.productos)
         assertEquals(listOf(ItemLista("1", "a", 4, comprado = false), ItemLista("2", "c", 1)), datos.listas.single().items)
         assertEquals(datos, datos.unirDuplicados())
     }

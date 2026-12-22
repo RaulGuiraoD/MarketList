@@ -35,7 +35,8 @@ Sin cuentas ni contraseñas: quien tiene el código ve y cambia las listas, y se
 
 ## Qué hace
 
-- **Orden por zonas del súper.** Asigna cada producto a su zona (Carnicería, Lácteos, Limpieza...) según el nombre, para no volver atrás por los pasillos.
+- **Orden por zonas.** Asigna cada producto a su zona (Carnicería, Lácteos, Limpieza...) según el nombre, para no volver atrás por los pasillos. Si no acierta, se corrige a mano y lo recuerda.
+- **Para cualquier tienda.** Súper, mascotas, ropa, muebles, farmacia o bricolaje, cada una con sus zonas.
 - **Listas compartidas al momento.** Lo que anota o tacha uno aparece en los demás móviles. Sin cobertura se sigue anotando y se envía al volver.
 - **Sugerencias al escribir.** Recuerda lo que compras y lo propone, empezando por lo más habitual. "Jamón de york" y "jamon york" cuentan como el mismo producto.
 - **Pensada para usarse con una mano.** Lo tachado baja al final de la lista y las cantidades cambian con un toque.
@@ -59,13 +60,14 @@ Algunas decisiones:
 
 - **Las reglas están separadas de las pantallas.** Son funciones puras que reciben los datos y devuelven unos nuevos, así que se prueban sin dispositivo.
 - **Compartir no exige conexión ni cuenta.** Cada móvil trabaja con su copia y envía solo los campos que cambian, así que dos personas pueden tocar la misma lista a la vez.
-- **La migración está comprobada.** Una prueba compara las zonas asignadas a 288 productos con el resultado del código original en Python.
+- **Las zonas están comprobadas.** Una prueba revisa la zona de más de 800 productos escritos como los escribiría cualquiera.
 - **Web instalable en el iPhone.** Evita la cuota anual de Apple en un proyecto sin ánimo de lucro.
 
 ### Versiones
 
 | Versión | Novedades |
 |---|---|
+| **1.4** | Tipos de tienda con sus propias zonas, muchos más productos reconocidos y zonas que se corrigen a mano |
 | **1.3.1** | Al cerrar una compra, lo que quedó sin tachar puede pasar a una lista nueva |
 | **1.3** | Actualización desde la propia app, en Android y iPhone |
 | **1.2** | Listas compartidas con un código de familia |

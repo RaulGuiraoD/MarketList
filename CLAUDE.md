@@ -61,6 +61,7 @@ La compilación web tarda varios minutos y pide bastante memoria.
 - Código, textos y nombres en español.
 - Las reglas de negocio van en `datos/Operaciones.kt` y llevan prueba. Las pantallas no contienen reglas.
 - `Datos` es un único documento JSON. **Nunca cambies su formato sin subir `VERSION_ACTUAL` en `Modelo.kt` y convertir los datos antiguos en `Repositorio.kt`, con prueba.** Si no, la familia pierde sus listas.
+- La zona de un producto no se guarda: se calcula con `datos/Diccionario.kt` según el tipo de tienda. Solo se guardan las correcciones a mano. Si añades palabras, añade también productos a `ProductosDePrueba.kt`.
 - Lo compartido con la familia va en `datos/Compartir.kt` y `red/`. Se comparten tiendas, productos y listas; el perfil (nombre, foto, presupuesto) nunca. Si cambia qué se comparte, revisa `servidor/reglas.json` y avisa a Raúl: las reglas se publican a mano en la consola de Firebase.
 - No añadas librerías sin necesidad, y comprueba antes que funcionan en Android y en Kotlin/Wasm.
 
@@ -78,11 +79,9 @@ La compilación web tarda varios minutos y pide bastante memoria.
 
 ## Estado
 
-Versión 1.3.1: listas por zonas del súper, sugerencias, lista nueva con lo que quedó sin tachar, familia compartida con código, historial, estadísticas y presupuesto, actualización desde la app.
+Versión 1.4: listas por zonas según el tipo de tienda, con correcciones a mano, sugerencias, lista nueva con lo que quedó sin tachar, familia compartida con código, historial, estadísticas y presupuesto, actualización desde la app.
 
 Ideas pendientes, sin orden ni compromiso (pregunta a Raúl antes de empezar una):
-- Zonas sin distinguir tildes ("Champú" y "Atún" caen en General) y poder cambiar la zona de un producto a mano.
-- Que la lista aprenda el recorrido de cada súper por el orden en que se tachan los productos.
-- Avisar de lo que toca comprar según el historial.
+- **La 2.0, que la app aprenda de cada persona,** con cálculos sobre el historial y sin IA externa: avisar de lo que toca comprar, preparar la lista de cada tienda y ordenar según el recorrido. La hora a la que se tacha cada producto (`compradoEn`) se guarda desde la 1.4 para esto.
 - Copia de seguridad para quien no está en una familia.
 - Google exigirá registrar al desarrollador también para APK fuera de Play (desde 2027): mirar la cuenta gratuita para estudiantes y aficionados antes de que llegue a España.

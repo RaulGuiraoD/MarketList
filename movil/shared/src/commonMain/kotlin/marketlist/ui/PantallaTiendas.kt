@@ -33,7 +33,7 @@ fun PantallaTiendas(datos: Datos, cambiar: (Datos.() -> Datos) -> Unit) {
                     Box(Modifier.width(6.dp).fillMaxHeight().background(colorDe(tienda.color)))
                     Column(Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 14.dp)) {
                         Text(tienda.nombre, fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Etiqueta(veces(datos.listas.count { it.tiendaId == tienda.id }, "lista", "listas"))
+                        Etiqueta("${tienda.tipo.nombre} • ${veces(datos.listas.count { it.tiendaId == tienda.id }, "lista", "listas")}")
                     }
                     BotonIcono(Res.drawable.ic_editar, "Editar ${tienda.nombre}", { editando = tienda }, color = Colores.verde, tamano = 18.dp)
                     BotonIcono(Res.drawable.ic_papelera, "Borrar ${tienda.nombre}", { borrando = tienda }, Modifier.padding(end = 8.dp), Colores.rojo, 18.dp)
@@ -45,7 +45,7 @@ fun PantallaTiendas(datos: Datos, cambiar: (Datos.() -> Datos) -> Unit) {
     editando?.let { tienda ->
         DialogoTienda(
             existentes = datos.tiendas,
-            alGuardar = { nombre, color -> cambiar { editarTienda(tienda.id, nombre, color) } },
+            alGuardar = { nombre, color, tipo -> cambiar { editarTienda(tienda.id, nombre, color, tipo) } },
             alCerrar = { editando = null },
             editada = tienda,
         )

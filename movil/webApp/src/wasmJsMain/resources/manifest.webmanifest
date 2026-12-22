@@ -2,7 +2,7 @@
   "id": "./",
   "name": "MarketList",
   "short_name": "MarketList",
-  "description": "Tu lista de la compra, organizada por zonas del súper.",
+  "description": "Tu lista de la compra, organizada por zonas de la tienda.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
