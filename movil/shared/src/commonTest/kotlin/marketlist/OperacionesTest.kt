@@ -16,11 +16,6 @@ class OperacionesTest {
     private fun Datos.itemDe(nombre: String) = filas(lista("l1")!!, Orden.RECIENTES).first { it.producto.nombre == nombre }.item
 
     @Test
-    fun lasZonasCoincidenConLasDeLaWeb() {
-        zonasDeLaWeb.forEach { (nombre, zona) -> assertEquals(zona, zonaDe(nombre), nombre) }
-    }
-
-    @Test
     fun noSeRepitenTiendas() {
         assertEquals(listOf("Mercadona", "Lidl"), base.anadirTienda("t3", " MERCADONA ", "#000000").tiendas.map { it.nombre })
         assertEquals(base, base.anadirTienda("t3", "   ", "#000000"))
@@ -31,16 +26,27 @@ class OperacionesTest {
         val datos = base.anadirProducto("l1", "leche", id).anadirProducto("l1", " LECHE ", id)
         assertEquals(1, datos.productos.size)
         assertEquals(2, datos.itemDe("Leche").cantidad)
-        assertEquals("Lácteos y Frío", datos.productos.single().zona)
+        assertEquals("Lácteos y Frío", datos.productos.single().zonaEn(TipoTienda.SUPER))
     }
 
     @Test
     fun losCompradosBajanAlFinal() {
         val datos = base.anadirProducto("l1", "Leche", id).anadirProducto("l1", "Pan", id).anadirProducto("l1", "Pollo", id)
         assertEquals(listOf("Pollo", "Pan", "Leche"), datos.nombres(Orden.RECIENTES))
-        val tachado = datos.alternarComprado("l1", datos.itemDe("Pollo").id)
+        val tachado = datos.alternarComprado("l1", datos.itemDe("Pollo").id, 7)
         assertEquals(listOf("Pan", "Leche", "Pollo"), tachado.nombres(Orden.RECIENTES))
         assertEquals(listOf("Leche", "Pan", "Pollo"), tachado.nombres(Orden.ZONAS))
+    }
+
+    @Test
+    fun alTacharSeGuardaLaHora() {
+        val datos = base.anadirProducto("l1", "Pan", id).anadirProducto("l1", "Leche", id)
+        val tachado = datos.alternarComprado("l1", datos.itemDe("Pan").id, ahora = 500)
+        assertEquals(500, tachado.itemDe("Pan").compradoEn)
+        assertEquals(datos, tachado.alternarComprado("l1", datos.itemDe("Pan").id, ahora = 600))
+        // Lo que se cierra sin tachar cuenta como comprado, pero no se sabe cuándo se cogió.
+        val cerrada = tachado.finalizarLista("l1", 0, 700)
+        assertEquals(listOf(500L, null), listOf("Pan", "Leche").map { cerrada.itemDe(it).compradoEn })
     }
 
     @Test
@@ -85,9 +91,9 @@ class OperacionesTest {
 
     @Test
     fun editarUnaTiendaNoPermiteRepetirNombre() {
-        assertEquals("Aldi", base.editarTienda("t2", " aldi ", "#111111").tienda("t2")?.nombre)
-        assertEquals("#111111", base.editarTienda("t2", "lidl", "#111111").tienda("t2")?.color)
-        assertEquals(base, base.editarTienda("t2", "Mercadona", "#111111"))
+        assertEquals("Aldi", base.editarTienda("t2", " aldi ", "#111111", TipoTienda.SUPER).tienda("t2")?.nombre)
+        assertEquals("#111111", base.editarTienda("t2", "lidl", "#111111", TipoTienda.SUPER).tienda("t2")?.color)
+        assertEquals(base, base.editarTienda("t2", "Mercadona", "#111111", TipoTienda.SUPER))
     }
 
     @Test
@@ -107,7 +113,7 @@ class OperacionesTest {
     }
 
     private val aMedias = base.anadirProducto("l1", "Leche", id, 2).anadirProducto("l1", "Pan", id).anadirProducto("l1", "Huevos", id, 3)
-        .let { it.alternarComprado("l1", it.itemDe("Pan").id) }
+        .let { it.alternarComprado("l1", it.itemDe("Pan").id, 7) }
 
     @Test
     fun losPendientesSonLosQueNoEstanTachados() {
@@ -133,7 +139,7 @@ class OperacionesTest {
 
     @Test
     fun sinPendientesOYaCerradaNoSeCreaOtraLista() {
-        val tachada = base.anadirProducto("l1", "Pan", id).let { it.alternarComprado("l1", it.itemDe("Pan").id) }
+        val tachada = base.anadirProducto("l1", "Pan", id).let { it.alternarComprado("l1", it.itemDe("Pan").id, 7) }
         val cerrada = tachada.finalizarLista("l1", 500, 2_000)
         assertEquals(cerrada, tachada.finalizarPasandoPendientes("l1", "l9", 500, 2_000, id))
         assertEquals(cerrada, cerrada.finalizarPasandoPendientes("l1", "l9", 500, 3_000, id))

@@ -62,6 +62,7 @@ fun PantallaLista(
 ) {
     var orden by rememberSaveable { mutableStateOf(Orden.RECIENTES) }
     var cierre by rememberSaveable { mutableStateOf<Cierre?>(null) }
+    var corrigiendo by remember { mutableStateOf<Producto?>(null) }
     val filas = datos.filas(lista, orden)
     val abierta = !lista.finalizada
     val pendientes = datos.pendientes(lista)
@@ -100,10 +101,10 @@ fun PantallaLista(
             itemsIndexed(filas, key = { _, fila -> fila.item.id }) { i, fila ->
                 Column(Modifier.animateItem()) {
                     val anterior = filas.getOrNull(i - 1)
-                    val cambiaZona = anterior == null || anterior.producto.zona != fila.producto.zona
+                    val cambiaZona = anterior == null || anterior.zona != fila.zona
                     if (orden == Orden.ZONAS && cambiaZona) {
                         Text(
-                            fila.producto.zona.uppercase(),
+                            fila.zona.uppercase(),
                             Modifier.padding(top = 8.dp, bottom = 6.dp).background(Colores.verdeClaro, RoundedCornerShape(6.dp))
                                 .padding(horizontal = 8.dp, vertical = 4.dp),
                             color = Colores.verde, fontSize = 12.sp, fontWeight = FontWeight.Bold,
@@ -113,7 +114,8 @@ fun PantallaLista(
                         fila = fila,
                         abierta = abierta,
                         mostrarZona = orden != Orden.ZONAS,
-                        alTachar = { cambiar { alternarComprado(lista.id, fila.item.id) } },
+                        alTachar = { cambiar { alternarComprado(lista.id, fila.item.id, ahora()) } },
+                        alCorregirZona = { corrigiendo = fila.producto },
                         alCambiarCantidad = { cambiar { cambiarCantidad(lista.id, fila.item.id, it) } },
                         alQuitar = { cambiar { quitarItem(lista.id, fila.item.id) } },
                     )
@@ -126,6 +128,14 @@ fun PantallaLista(
                 Modifier.padding(horizontal = 16.dp, vertical = 10.dp), Colores.oscuro,
             )
         }
+    }
+
+    corrigiendo?.let { producto ->
+        DialogoZona(
+            producto, datos.tipoDe(lista),
+            alElegir = { tipo, zona -> cambiar { cambiarZona(producto.id, tipo, zona) } },
+            alCerrar = { corrigiendo = null },
+        )
     }
 
     val paso = cierre
@@ -268,7 +278,7 @@ private fun SelectorOrden(orden: Orden, alElegir: (Orden) -> Unit) {
                 onClick = { alElegir(valor); abierto = false },
             )
             opcion(Orden.RECIENTES, Res.drawable.ic_recientes, "Recientes (Modo Casa)")
-            opcion(Orden.ZONAS, Res.drawable.ic_zonas, "Por Zonas (Modo Súper)")
+            opcion(Orden.ZONAS, Res.drawable.ic_zonas, "Por Zonas (Modo Tienda)")
             opcion(Orden.CANTIDAD, Res.drawable.ic_cantidad, "Por Cantidad")
         }
     }
@@ -280,10 +290,11 @@ private fun FilaProducto(
     abierta: Boolean,
     mostrarZona: Boolean,
     alTachar: () -> Unit,
+    alCorregirZona: () -> Unit,
     alCambiarCantidad: (Int) -> Unit,
     alQuitar: () -> Unit,
 ) {
-    val (item, producto) = fila
+    val (item, producto, zona) = fila
     Tarjeta(Modifier.alpha(if (item.comprado) 0.6f else 1f)) {
         Row(Modifier.padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             // Se tacha pulsando el círculo o el nombre: más fácil con una sola mano.
@@ -306,7 +317,21 @@ private fun FilaProducto(
                         textDecoration = if (item.comprado) TextDecoration.LineThrough else null,
                     )
                     if (mostrarZona) {
-                        Text(producto.zona.uppercase(), color = Colores.textoSuave, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Row(
+                            Modifier.clip(RoundedCornerShape(6.dp))
+                                .clickable(enabled = abierta, role = Role.Button, onClickLabel = "Cambiar la zona", onClick = alCorregirZona)
+                                .padding(top = 4.dp, bottom = 6.dp, end = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                zona.uppercase(), Modifier.weight(1f, fill = false), color = Colores.textoSuave, fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                            if (abierta) {
+                                Spacer(Modifier.width(6.dp))
+                                Icono(Res.drawable.ic_editar, null, Colores.textoSuave.copy(alpha = 0.7f), 10.dp)
+                            }
+                        }
                     }
                 }
             }

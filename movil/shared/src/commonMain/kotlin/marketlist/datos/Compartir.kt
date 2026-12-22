@@ -50,10 +50,13 @@ fun Datos.aHojas(): Hojas = buildMap {
     tiendas.forEach {
         put("tiendas/${it.id}/nombre", JsonPrimitive(it.nombre))
         put("tiendas/${it.id}/color", JsonPrimitive(it.color))
+        put("tiendas/${it.id}/tipo", JsonPrimitive(it.tipo.name))
     }
     productos.forEach {
         put("productos/${it.id}/nombre", JsonPrimitive(it.nombre))
-        put("productos/${it.id}/zona", JsonPrimitive(it.zona))
+        // Las versiones anteriores a la 1.4 leen esta zona. Las demás la calculan.
+        put("productos/${it.id}/zona", JsonPrimitive(it.zonaEn(TipoTienda.SUPER)))
+        it.zonas.forEach { (tipo, zona) -> put("productos/${it.id}/$CAMPO_ZONA${tipo.name}", JsonPrimitive(zona)) }
         put("productos/${it.id}/vecesUsado", JsonPrimitive(it.vecesUsado))
     }
     listas.forEach { lista ->
@@ -67,6 +70,7 @@ fun Datos.aHojas(): Hojas = buildMap {
             put("$ruta/items/${it.id}/productoId", JsonPrimitive(it.productoId))
             put("$ruta/items/${it.id}/cantidad", JsonPrimitive(it.cantidad))
             put("$ruta/items/${it.id}/comprado", JsonPrimitive(it.comprado))
+            it.compradoEn?.let { momento -> put("$ruta/items/${it.id}/compradoEn", JsonPrimitive(momento)) }
             put("$ruta/items/${it.id}/orden", JsonPrimitive(it.orden))
         }
     }
@@ -81,10 +85,17 @@ fun Datos.conHojas(hojas: Hojas): Datos {
     fun elementos(tipo: String): List<Pair<String, Hojas>> = agrupar(porTipo[tipo].orEmpty())
 
     val tiendas = elementos("tiendas").mapNotNull { (id, h) ->
-        Tienda(id, h.texto("nombre") ?: return@mapNotNull null, h.texto("color") ?: return@mapNotNull null)
+        Tienda(
+            id, h.texto("nombre") ?: return@mapNotNull null, h.texto("color") ?: return@mapNotNull null,
+            tipoLlamado(h.texto("tipo")) ?: TipoTienda.SUPER,
+        )
     }
     val productos = elementos("productos").mapNotNull { (id, h) ->
-        Producto(id, h.texto("nombre") ?: return@mapNotNull null, h.texto("zona") ?: ZONA_GENERAL, h["vecesUsado"]?.intOrNull ?: 0)
+        val zonas = h.keys.mapNotNull { campo ->
+            val tipo = tipoLlamado(campo.removePrefix(CAMPO_ZONA)) ?: return@mapNotNull null
+            h.texto(campo)?.let { tipo to it }
+        }.toMap()
+        Producto(id, h.texto("nombre") ?: return@mapNotNull null, h["vecesUsado"]?.intOrNull ?: 0, zonas)
     }
     val idsTiendas = tiendas.map { it.id }.toSet()
     val idsProductos = productos.map { it.id }.toSet()
@@ -99,11 +110,14 @@ fun Datos.conHojas(hojas: Hojas): Datos {
             finalizadaEn = h["finalizadaEn"]?.longOrNull,
             totalCentimos = h["totalCentimos"]?.longOrNull ?: 0,
             items = items.mapNotNull { (itemId, i) ->
+                val comprado = i["comprado"]?.booleanOrNull ?: false
                 ItemLista(
                     id = itemId,
                     productoId = i.texto("productoId")?.takeIf { it in idsProductos } ?: return@mapNotNull null,
                     cantidad = (i["cantidad"]?.intOrNull ?: 1).coerceAtLeast(1),
-                    comprado = i["comprado"]?.booleanOrNull ?: false,
+                    comprado = comprado,
+                    // Una versión anterior a la 1.4 puede destachar sin borrar la hora.
+                    compradoEn = i["compradoEn"]?.longOrNull?.takeIf { comprado },
                     orden = i["orden"]?.intOrNull ?: 0,
                 )
             }.sortedWith(compareBy({ it.orden }, { it.id })),
@@ -116,6 +130,12 @@ fun Datos.conHojas(hojas: Hojas): Datos {
 private fun agrupar(hojas: List<Pair<String, JsonPrimitive>>): List<Pair<String, Hojas>> =
     hojas.groupBy({ it.first.substringBefore('/') }, { it.first.substringAfter('/') to it.second })
         .map { (id, campos) -> id to campos.toMap() }.sortedBy { it.first }
+
+/** Las zonas corregidas a mano se guardan una por campo: "zona_ROPA". */
+private const val CAMPO_ZONA = "zona_"
+
+/** null si no existe: puede venir de una versión más nueva de la app. */
+private fun tipoLlamado(nombre: String?): TipoTienda? = TipoTienda.entries.find { it.name == nombre }
 
 private fun Hojas.texto(campo: String): String? = get(campo)?.takeIf { it.isString }?.contentOrNull
 
@@ -189,10 +209,11 @@ fun Datos.masDatos(otros: Datos): Datos {
     val suyos = otros.unirDuplicados()
     val productoDe = suyos.productos.associate { it.id to (productoPorClave[claveProducto(it.nombre)]?.id ?: it.id) }
     val usos = suyos.productos.groupBy { productoDe.getValue(it.id) }.mapValues { (_, p) -> p.sumOf { it.vecesUsado } }
+    val zonas = suyos.productos.associate { productoDe.getValue(it.id) to it.zonas }
     val misListas = listas.map { it.id }.toSet()
     return copy(
         tiendas = tiendas + otros.tiendas.filter { it.nombre !in tiendaPorNombre },
-        productos = productos.map { it.copy(vecesUsado = it.vecesUsado + (usos[it.id] ?: 0)) } +
+        productos = productos.map { it.copy(vecesUsado = it.vecesUsado + (usos[it.id] ?: 0), zonas = zonas[it.id].orEmpty() + it.zonas) } +
             suyos.productos.filter { claveProducto(it.nombre) !in productoPorClave },
         listas = listas + suyos.listas.filter { it.id !in misListas }.mapNotNull { lista ->
             lista.copy(

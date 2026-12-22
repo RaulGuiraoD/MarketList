@@ -30,8 +30,8 @@ class CompartirTest {
     fun soloSeEnviaLoQueCambia() {
         val pan = base.item("Pan")
         assertEquals(
-            mapOf("listas/l1/items/${pan.id}/comprado" to JsonPrimitive(true)),
-            base.cambiosHasta(base.alternarComprado("l1", pan.id)),
+            mapOf("listas/l1/items/${pan.id}/comprado" to JsonPrimitive(true), "listas/l1/items/${pan.id}/compradoEn" to JsonPrimitive(7)),
+            base.cambiosHasta(base.alternarComprado("l1", pan.id, 7)),
         )
         assertEquals(emptyMap(), base.cambiosHasta(base.copy(perfil = Perfil("Otro"))))
     }
@@ -46,9 +46,10 @@ class CompartirTest {
     @Test
     fun aplicarLosCambiosDaLosDatosNuevos() {
         val cambios: List<Datos.() -> Datos> = listOf(
-            { anadirProducto("l1", "Queso", id) }, { alternarComprado("l1", item("Leche").id) }, { borrarTienda("t1") },
+            { anadirProducto("l1", "Queso", id) }, { alternarComprado("l1", item("Leche").id, 7) }, { borrarTienda("t1") },
             { reabrirLista("l2") }, { finalizarLista("l1", 900, 40) }, { borrarProductos(setOf(productos.first().id)) },
-            { quitarItem("l1", item("Pan").id) }, { editarTienda("t2", "Dia", "#222222") },
+            { quitarItem("l1", item("Pan").id) }, { editarTienda("t2", "Dia", "#222222", TipoTienda.ROPA) },
+            { cambiarZona(productos.first().id, TipoTienda.ROPA, "Abrigo") }, { cambiarZona(productos.first().id, TipoTienda.SUPER, "Congelados") },
             { finalizarPasandoPendientes("l1", "l9", 900, 40, id) },
         )
         cambios.forEachIndexed { i, cambio ->
@@ -69,7 +70,7 @@ class CompartirTest {
         cambiar { anadirProducto("l1", "Queso", id) }
         cambiar { cambiarCantidad("l1", item("Queso").id, 3) }
         cambiar { quitarItem("l1", item("Queso").id) }
-        cambiar { alternarComprado("l1", item("Pan").id) }
+        cambiar { alternarComprado("l1", item("Pan").id, 7) }
         cambiar { borrarListaAbierta("l1") }
         assertEquals(datos.aHojas(), base.aHojas().aplicar(pendientes))
         pendientes.keys.forEach { a -> assertTrue(pendientes.keys.none { it.startsWith("$a/") }, a) }
@@ -77,7 +78,7 @@ class CompartirTest {
 
     @Test
     fun dosPersonasCambianLaMismaListaSinPisarse() {
-        val uno = base.cambiosHasta(base.alternarComprado("l1", base.item("Leche").id))
+        val uno = base.cambiosHasta(base.alternarComprado("l1", base.item("Leche").id, 7))
         val otro = base.cambiosHasta(base.cambiarCantidad("l1", base.item("Pan").id, 4))
         val final = base.conHojas(base.aHojas().aplicar(uno).aplicar(otro))
         assertTrue(final.item("Leche").comprado)
@@ -89,7 +90,7 @@ class CompartirTest {
     fun tacharAlgoQueOtroHaBorradoNoLoResucita() {
         val pan = base.item("Pan")
         val servidor = base.aHojas().aplicar(base.cambiosHasta(base.quitarItem("l1", pan.id)))
-            .aplicar(base.cambiosHasta(base.alternarComprado("l1", pan.id)))
+            .aplicar(base.cambiosHasta(base.alternarComprado("l1", pan.id, 7)))
         assertEquals(listOf("Leche"), base.conHojas(servidor).run { filas(lista("l1")!!, Orden.RECIENTES).map { it.producto.nombre } })
     }
 
@@ -101,6 +102,28 @@ class CompartirTest {
         assertEquals(setOf("tiendas/ab/nombre"), hojas.sustituir("/tiendas/a", JsonNull).keys)
         assertEquals(JsonPrimitive("Z"), hojas.sustituir("tiendas/a/nombre", JsonPrimitive("Z"))["tiendas/a/nombre"])
         assertEquals(emptyMap(), hojas.sustituir("", JsonNull))
+    }
+
+    @Test
+    fun losTiposLasCorreccionesYLaHoraSeComparten() {
+        val leche = base.productos.first().id
+        val datos = base.editarTienda("t2", "Zara", "#111111", TipoTienda.ROPA).cambiarZona(leche, TipoTienda.SUPER, "Bebé")
+            .alternarComprado("l1", base.item("Pan").id, 7)
+        assertEquals(datos.ordenados(), Datos(perfil = base.perfil).conHojas(datos.aHojas()))
+        // Quitarlos también llega a los demás.
+        val sinNada = datos.cambiarZona(leche, TipoTienda.SUPER, "Lácteos y Frío").alternarComprado("l1", base.item("Pan").id, 8)
+        assertEquals(sinNada.aHojas(), datos.aHojas().aplicar(datos.cambiosHasta(sinNada)))
+    }
+
+    @Test
+    fun seEntiendeConVersionesAnterioresYPosteriores() {
+        val pan = base.item("Pan")
+        val hojas = base.alternarComprado("l1", pan.id, 7).aHojas()
+        // La 1.3 no manda el tipo de tienda y destacha sin borrar la hora.
+        val antigua = hojas.filterKeys { !it.endsWith("/tipo") } + ("listas/l1/items/${pan.id}/comprado" to JsonPrimitive(false))
+        assertEquals(base.ordenados(), Datos(perfil = base.perfil).conHojas(antigua))
+        val futura = hojas + ("tiendas/t1/tipo" to JsonPrimitive("LIBRERIA")) + ("productos/${pan.productoId}/zona_LIBRERIA" to JsonPrimitive("X"))
+        assertEquals(TipoTienda.SUPER, base.conHojas(futura).tienda("t1")?.tipo)
     }
 
     @Test

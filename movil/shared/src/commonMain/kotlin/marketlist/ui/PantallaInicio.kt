@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -106,7 +107,7 @@ fun PantallaInicio(
     if (creandoTienda) {
         DialogoTienda(
             existentes = datos.tiendas,
-            alGuardar = { nombre, color -> cambiar { anadirTienda(nuevoId(), nombre, color) } },
+            alGuardar = { nombre, color, tipo -> cambiar { anadirTienda(nuevoId(), nombre, color, tipo) } },
             alCerrar = { creandoTienda = false },
         )
     }
@@ -179,14 +180,27 @@ private fun NuevaLista(tiendas: List<Tienda>, alAnadirTienda: () -> Unit, alEmpe
                     Text("AÑADIR TIENDA", Modifier.padding(start = 6.dp), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 }
             }
-            SelectorTienda(tiendas, elegida, "¿A qué súper vas hoy?") { elegida = it }
+            SelectorTienda(tiendas, elegida, "¿A qué tienda vas hoy?") { elegida = it }
             BotonPrincipal("Empezar ahora", { elegida?.let(alEmpezar) }, activo = tiendas.any { it.id == elegida })
         }
     }
 }
 
 @Composable
-fun SelectorTienda(tiendas: List<Tienda>, elegida: String?, ejemplo: String, alElegir: (String) -> Unit) {
+fun SelectorTienda(tiendas: List<Tienda>, elegida: String?, ejemplo: String, alElegir: (String) -> Unit) =
+    Selector(tiendas.find { it.id == elegida }?.nombre, ejemplo) { cerrar ->
+        if (tiendas.isEmpty()) OpcionSelector("Añade antes una tienda", color = Colores.textoSuave, alPulsar = cerrar)
+        tiendas.forEach { tienda ->
+            OpcionSelector(
+                tienda.nombre,
+                icono = { Box(Modifier.size(12.dp).background(colorDe(tienda.color), CircleShape)) },
+            ) { alElegir(tienda.id); cerrar() }
+        }
+    }
+
+/** Campo que despliega un menú. Las [opciones] reciben la función que lo cierra. */
+@Composable
+fun Selector(elegido: String?, ejemplo: String, opciones: @Composable (cerrar: () -> Unit) -> Unit) {
     var abierto by remember { mutableStateOf(false) }
     Box {
         Row(
@@ -195,24 +209,16 @@ fun SelectorTienda(tiendas: List<Tienda>, elegida: String?, ejemplo: String, alE
                 .heightIn(min = 52.dp).padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val nombre = tiendas.find { it.id == elegida }?.nombre
-            Text(nombre ?: ejemplo, Modifier.weight(1f), color = if (nombre == null) Colores.textoSuave else Colores.texto)
+            Text(elegido ?: ejemplo, Modifier.weight(1f), color = if (elegido == null) Colores.textoSuave else Colores.texto)
             Icono(Res.drawable.ic_desplegar, null, tamano = 14.dp)
         }
-        DropdownMenu(abierto, { abierto = false }) {
-            if (tiendas.isEmpty()) {
-                DropdownMenuItem({ Text("Añade antes una tienda", color = Colores.textoSuave) }, { abierto = false })
-            }
-            tiendas.forEach { tienda ->
-                DropdownMenuItem(
-                    text = { Text(tienda.nombre) },
-                    leadingIcon = { Box(Modifier.size(12.dp).background(colorDe(tienda.color), CircleShape)) },
-                    onClick = { alElegir(tienda.id); abierto = false },
-                )
-            }
-        }
+        DropdownMenu(abierto, { abierto = false }) { opciones { abierto = false } }
     }
 }
+
+@Composable
+fun OpcionSelector(texto: String, color: Color = Colores.texto, icono: @Composable (() -> Unit)? = null, alPulsar: () -> Unit) =
+    DropdownMenuItem(text = { Text(texto, color = color) }, onClick = alPulsar, leadingIcon = icono)
 
 @Composable
 private fun FilaListaAbierta(lista: ListaCompra, tienda: Tienda, alAbrir: () -> Unit, alBorrar: () -> Unit) {
@@ -254,27 +260,32 @@ private val coloresDeTienda = listOf(
 @Composable
 fun DialogoTienda(
     existentes: List<Tienda>,
-    alGuardar: (nombre: String, color: String) -> Unit,
+    alGuardar: (nombre: String, color: String, tipo: TipoTienda) -> Unit,
     alCerrar: () -> Unit,
     editada: Tienda? = null,
 ) {
     val campo = rememberTextFieldState(editada?.nombre.orEmpty())
     val nombre = campo.text.toString()
     var color by rememberSaveable { mutableStateOf(editada?.color ?: coloresDeTienda.first().first) }
+    var tipo by rememberSaveable { mutableStateOf(editada?.tipo ?: TipoTienda.SUPER) }
     val limpio = normalizarNombre(nombre)
     val repetida = existentes.any { it.nombre == limpio && it.id != editada?.id }
 
     Dialogo(if (editada == null) "Nueva tienda" else "Editar tienda", alCerrar) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Etiqueta("Nombre del súper")
+            Etiqueta("Nombre de la tienda")
             CampoTexto(
-                campo, "Ej: Lidl, Carrefour...", Modifier.fillMaxWidth(),
+                campo, "Ej: Lidl, Zara, Ikea...", Modifier.fillMaxWidth(),
                 teclado = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             )
             if (repetida) Text("Ya tienes una tienda con ese nombre.", color = Colores.rojo, fontSize = 13.sp)
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Etiqueta("Color para identificarlo")
+            Etiqueta("Tipo de tienda")
+            SelectorTipo(tipo) { tipo = it }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Etiqueta("Color para identificarla")
             coloresDeTienda.chunked(6).forEach { fila ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     fila.forEach { (hex, descripcion) ->
@@ -292,7 +303,7 @@ fun DialogoTienda(
             }
         }
         BotonPrincipal(
-            if (editada == null) "Guardar tienda" else "Guardar cambios", { alGuardar(nombre, color); alCerrar() },
+            if (editada == null) "Guardar tienda" else "Guardar cambios", { alGuardar(nombre, color, tipo); alCerrar() },
             activo = limpio.isNotEmpty() && !repetida,
         )
     }

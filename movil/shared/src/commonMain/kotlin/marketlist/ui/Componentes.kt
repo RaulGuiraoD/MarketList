@@ -3,8 +3,10 @@ package marketlist.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
@@ -143,7 +145,11 @@ fun CampoTexto(
 fun Dialogo(titulo: String, alCerrar: () -> Unit, contenido: @Composable ColumnScope.() -> Unit) {
     Dialog(onDismissRequest = alCerrar) {
         Surface(shape = RoundedCornerShape(20.dp), color = Color.White, shadowElevation = 12.dp) {
-            Column(Modifier.widthIn(max = 400.dp).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            // Se desliza si no cabe, por ejemplo con el teclado abierto en un móvil pequeño.
+            Column(
+                Modifier.widthIn(max = 400.dp).verticalScroll(rememberScrollState()).padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
                 Text(
                     titulo, Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
                     fontWeight = FontWeight.Bold, fontSize = 18.sp,

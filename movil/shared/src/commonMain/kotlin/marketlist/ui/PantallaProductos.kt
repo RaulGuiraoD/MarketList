@@ -32,6 +32,7 @@ fun PantallaProductos(datos: Datos, cambiar: (Datos.() -> Datos) -> Unit) {
     var seleccionando by remember { mutableStateOf(false) }
     var marcados by remember { mutableStateOf(emptySet<String>()) }
     var borrando by remember { mutableStateOf<Set<String>?>(null) }
+    var corrigiendo by remember { mutableStateOf<Producto?>(null) }
     val desplazamiento = rememberLazyListState()
 
     val encontrados = remember(datos.productos, busqueda) { datos.catalogo(busqueda) }
@@ -92,6 +93,7 @@ fun PantallaProductos(datos: Datos, cambiar: (Datos.() -> Datos) -> Unit) {
                             Etiqueta("Usado ${veces(producto.vecesUsado, "vez", "veces")}")
                         }
                         if (!seleccionando) {
+                            BotonIcono(Res.drawable.ic_editar, "Cambiar la zona de ${producto.nombre}", { corrigiendo = producto }, color = Colores.verde, tamano = 16.dp)
                             BotonIcono(Res.drawable.ic_papelera, "Borrar ${producto.nombre}", { borrando = setOf(producto.id) }, color = Colores.rojo, tamano = 16.dp)
                         }
                     }
@@ -107,6 +109,13 @@ fun PantallaProductos(datos: Datos, cambiar: (Datos.() -> Datos) -> Unit) {
         }
     }
 
+    corrigiendo?.let { producto ->
+        DialogoZona(
+            producto, tipo = null,
+            alElegir = { tipo, zona -> cambiar { cambiarZona(producto.id, tipo, zona) } },
+            alCerrar = { corrigiendo = null },
+        )
+    }
     borrando?.let { ids ->
         val unico = ids.singleOrNull()?.let(datos::producto)
         DialogoBorrar(
